@@ -240,8 +240,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@dudousxd/nestjs-inertia':
-        specifier: 1.8.2
-        version: 1.8.2(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@types/express@4.17.25)(express@4.22.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 1.9.4
+        version: 1.9.4(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@types/express@4.17.25)(express@4.22.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/authorization':
         specifier: 0.1.4
         version: 0.1.4(@nestjs/authentication@0.1.8(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -731,10 +731,6 @@ packages:
       tsx:
         optional: true
 
-  '@dudousxd/nestjs-diagnostics@0.2.3':
-    resolution: {integrity: sha512-G2hb0xgngxI6PXkxg8+weXJ7ZZDRsIx1ShYS86CGtG5af/o1u+u8A5AT8IR2QBgFXRs2j6UQgU9bD/CWPXe6CA==}
-    engines: {node: '>=20'}
-
   '@dudousxd/nestjs-diagnostics@0.8.0':
     resolution: {integrity: sha512-3frnGK2zyLHGc32OSu2iJu36a3L8ZMBFSwMKJyMz7AToUTfeBmU/NF135GzHdu1bMCzL5f4b7rmzvj7FmNfIZg==}
     engines: {node: '>=20'}
@@ -750,8 +746,8 @@ packages:
       reflect-metadata:
         optional: true
 
-  '@dudousxd/nestjs-inertia@1.8.2':
-    resolution: {integrity: sha512-0qtpSNg6xbTXey9/il3/MjpOP5ccsO21Z4PDk5uj2s7uBpWAXduJN+TsO/MM+uyM8K6osSnr8Yn9zOynVcvxGw==}
+  '@dudousxd/nestjs-inertia@1.9.4':
+    resolution: {integrity: sha512-2jjeU8FiV+Lf9Bz7eSyTPh4HFJmzBlIRDSoSDQLON6lz+MG7etlcjvEoB014oBfADYtQqAwDh/+qGWN+DsgWdA==}
     engines: {node: '>=20'}
     peerDependencies:
       '@fastify/cookie': '>=9.0.0'
@@ -4637,17 +4633,15 @@ snapshots:
     optionalDependencies:
       '@nestjs/common': 12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
 
-  '@dudousxd/nestjs-diagnostics@0.2.3': {}
-
   '@dudousxd/nestjs-diagnostics@0.8.0(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)':
     optionalDependencies:
       '@nestjs/common': 12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
 
-  '@dudousxd/nestjs-inertia@1.8.2(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@types/express@4.17.25)(express@4.22.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@dudousxd/nestjs-inertia@1.9.4(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@types/express@4.17.25)(express@4.22.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
-      '@dudousxd/nestjs-diagnostics': 0.2.3
+      '@dudousxd/nestjs-diagnostics': 0.8.0(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
       '@nestjs/common': 12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.0.1(@nestjs/common@12.0.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.0.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2

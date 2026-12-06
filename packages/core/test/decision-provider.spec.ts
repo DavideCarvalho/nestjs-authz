@@ -251,7 +251,8 @@ describe('DecisionProvider on routes (official @Can)', () => {
   });
 
   it('a deny `message` does not reach the 403: the official guard answers with its own body', async () => {
-    // @nestjs/authorization 0.1.3 has no deny-with-reason: a policy returns `true` or denies, and
+    // @nestjs/authorization (0.1.3 through 1.0) has no deny message (1.0's `DenialReason` is only
+    // `unauthenticated` | `forbidden`): a policy returns `true` or denies, and
     // the guard throws `ForbiddenException(undefined)`. The provider's message is dropped (README:
     // "Migrating from 0.8"). If a future official version carries a reason, this test fails.
     const decide = vi.fn(() => ({ allowed: false, message: 'Your role does not allow this.' }));

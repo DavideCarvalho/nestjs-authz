@@ -1,5 +1,14 @@
 # @dudousxd/nestjs-authz-prisma
 
+## 0.8.1
+
+### Patch Changes
+
+- [#104](https://github.com/DavideCarvalho/nestjs-authz/pull/104) [`7391fc8`](https://github.com/DavideCarvalho/nestjs-authz/commit/7391fc8ca81f316aaca509bf78011f924d786488) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Support the official 1.0 releases: the `@nestjs/authorization` peer range is now `^0.1.3 || ^1.0.0`
+  (and, on the core package, `@nestjs/authentication` is `^0.1.5 || ^1.0.0`). Nothing else changes;
+  0.1.x keeps working. The core package's `CanArgsResolver` stays authz's tuple-typed resolver, distinct
+  from the official `CanArgsResolver<P, A>`; both are accepted as the `@Can()` argument.
+
 ## 0.8.0
 
 ### Minor Changes

@@ -224,8 +224,8 @@ has no such option):
    and 403 for a user, same `denied` event. A route with no requirement is let through. The app
    fails to start if the official global guard is still on, because it would keep denying them.
 
-   **The boot log has one expected ERROR in this mode.** `@nestjs/authorization` 0.1.3 checks at
-   startup that a guard enforces each `@Can()`, and it recognizes only its own
+   **The boot log has one expected ERROR in this mode.** `@nestjs/authorization` (0.1.3 through 1.0)
+   checks at startup that a guard enforces each `@Can()`, and it recognizes only its own
    `AuthorizationGuard` (by a static brand). It does not see `AuthzGuard`, so it logs:
 
    ```text

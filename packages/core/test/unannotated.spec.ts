@@ -260,7 +260,7 @@ describe("AuthzModule.forRoot({ unannotated: 'allow' }) — the migration mode",
   });
 
   it("boot: the official 'not enforced' error is the only ERROR, and AuthzModule explains it after", async () => {
-    // @nestjs/authorization 0.1.3 recognizes a guard that enforces @Can() only by its brand, and
+    // @nestjs/authorization (0.1.3 through 1.0) recognizes a guard that enforces @Can() only by its brand, and
     // the brand would also make it report every route AuthzGuard lets through as "denied". So the
     // official startup check logs the routes AuthzGuard enforces as "not enforced" (README:
     // "Migrating one controller at a time"). Pinned here: when an official version stops logging

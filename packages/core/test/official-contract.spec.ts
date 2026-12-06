@@ -1,9 +1,14 @@
 import 'reflect-metadata';
-import { Can, Policy } from '@nestjs/authorization';
+import {
+  Can,
+  type CanArgsResolver as OfficialCanArgsResolver,
+  Policy,
+} from '@nestjs/authorization';
 import { Controller, Get, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  type CanArgsResolver,
   STATIC_CAN_ARGS,
   byId,
   getStaticCanArgs,
@@ -52,6 +57,25 @@ describe('contract with @nestjs/authorization metadata', () => {
     expect(req).toMatchObject({ policy: FlagPolicy, ability: 'on' });
     expect(Reflect.getMetadata(OFFICIAL_CAN_METADATA, Ctl.prototype.a)).toHaveLength(1);
     expect(Reflect.getMetadata(OFFICIAL_CAN_ANYONE_METADATA, Ctl.prototype.b)).toBe(true);
+  });
+
+  it('authz CanArgsResolver and the official CanArgsResolver<P, A> are both @Can() arguments', () => {
+    // Type-level: this file is type-checked by `tsc -p tsconfig.test.json`.
+    const ours: CanArgsResolver<readonly [string]> = () => ['on'] as const;
+    const official: OfficialCanArgsResolver<FlagPolicy, 'on'> = ours;
+    const back: CanArgsResolver<readonly [string]> = official;
+    // @ts-expect-error a resolver of the wrong tuple does not fit the ability
+    const wrong: OfficialCanArgsResolver<FlagPolicy, 'on'> = (() =>
+      [1] as const) as CanArgsResolver<readonly [number]>;
+    class Ctl {
+      @Can(FlagPolicy, 'on', ours)
+      a() {}
+      @Can(FlagPolicy, 'on', back)
+      b() {}
+    }
+    expect(readCanRequirements(Ctl.prototype.a)[0]).toMatchObject({ ability: 'on' });
+    expect(readCanRequirements(Ctl.prototype.b)[0]).toMatchObject({ ability: 'on' });
+    expect(wrong).toBeTypeOf('function');
   });
 
   it('the official guard enforces requirements written by hand under the keys', async () => {

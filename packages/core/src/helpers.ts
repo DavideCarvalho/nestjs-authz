@@ -8,7 +8,15 @@ import { authzRuntime } from './runtime.js';
  */
 export const STATIC_CAN_ARGS = Symbol.for('@dudousxd/static-can-args');
 
-/** An official `@Can()` argument resolver. */
+/**
+ * A `@Can()` argument resolver, typed by the tuple of arguments it returns.
+ *
+ * This is authz's resolver type, distinct from the `CanArgsResolver<P, A>` that
+ * `@nestjs/authorization` 1.0 exports (typed by a policy and one of its abilities).
+ * Both describe a function from the `ExecutionContext` to the ability's arguments, so
+ * either is accepted as the `@Can()` argument wherever the tuples line up: a
+ * `CanArgsResolver<readonly [string]>` fits an ability `(user, flag: string)`, and back.
+ */
 export type CanArgsResolver<A extends readonly unknown[] = readonly unknown[]> = (
   context: ExecutionContext,
 ) => A | Promise<A>;

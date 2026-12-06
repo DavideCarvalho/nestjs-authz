@@ -1,6 +1,6 @@
 # `@dudousxd/nestjs-authz` — DESIGN
 
-> Status: 0.9 em cima do [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization) (0.1.x, NestJS 12).
+> Status: 0.9 em cima do [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization) (0.1.x ou 1.0, NestJS 12).
 
 ## 1. O que é (e o que NÃO é)
 

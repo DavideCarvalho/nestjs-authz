@@ -30,8 +30,8 @@ const OFFICIAL_GUARD_BRAND = Symbol.for('@nestjs/authorization:guard');
  * It needs `AuthorizationModule.forRoot({ globalGuard: false })`: the official global guard
  * would still deny the unannotated routes. The application fails to start when both run.
  *
- * It deliberately does not carry the official guard's brand. `@nestjs/authorization` 0.1.3
- * recognizes a guard that enforces `@Can()` only by that brand, and with it every route this
+ * It deliberately does not carry the official guard's brand. `@nestjs/authorization` (0.1.3
+ * through 1.0) recognizes a guard that enforces `@Can()` only by that brand, and with it every route this
  * guard lets through would be logged as "AuthorizationGuard denies every call to …". Without it,
  * the official module logs "@Can() is not enforced on …" for the routes this guard does enforce;
  * {@link AuthzGuardStartupCheck} explains that line right after it.

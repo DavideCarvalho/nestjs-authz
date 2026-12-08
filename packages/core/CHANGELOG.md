@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-authz
 
+## 0.13.2
+
+### Patch Changes
+
+- fix(deps): update dependency @dudousxd/nestjs-diagnostics to <1.0.0 ([#111](https://github.com/DavideCarvalho/nestjs-authz/issues/111))
+
 ## 0.13.1
 
 ### Patch Changes

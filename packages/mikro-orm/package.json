@@ -49,10 +49,10 @@
   "devDependencies": {
     "@dudousxd/nestjs-authz": "workspace:^",
     "@mikro-orm/better-sqlite": "6.6.20",
-    "@mikro-orm/core": "6.6.20",
-    "@mikro-orm/mysql": "6.6.20",
+    "@mikro-orm/core": "7.2.13",
+    "@mikro-orm/mysql": "7.2.13",
     "@mikro-orm/nestjs": "6.1.2",
-    "@mikro-orm/postgresql": "6.6.20",
+    "@mikro-orm/postgresql": "7.2.13",
     "@nestjs/authorization": "1.0.0",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",

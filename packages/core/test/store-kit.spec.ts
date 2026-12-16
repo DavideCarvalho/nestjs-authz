@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type UserRoleAssignment,
   compareUserRoleAssignments,
   roleFilterNames,
+  type UserRoleAssignment,
 } from '../src/store-kit.js';
 
 describe('store-kit — listRoleAssignments helpers', () => {

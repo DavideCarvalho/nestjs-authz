@@ -1,7 +1,7 @@
 import 'reflect-metadata';
-import { MikroORM } from '@mikro-orm/better-sqlite';
+import { MikroORM } from '@mikro-orm/sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RoleEntity, createAuthzEntitySchemas } from '../src/entities.js';
+import { createAuthzEntitySchemas, RoleEntity } from '../src/entities.js';
 import { MikroOrmAuthzStore } from '../src/mikro-orm-authz.store.js';
 import { AuthzRoleRepository } from '../src/repositories.js';
 import { authzSchemaSql, ensureAuthzSchema } from '../src/schema.js';

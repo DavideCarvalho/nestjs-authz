@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { and, eq, or, scopeAll, scopeNone, where } from '@dudousxd/nestjs-authz';
 import type { SQL } from 'drizzle-orm';
-import { PgDialect, boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, integer, PgDialect, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import { compileScope } from '../src/scope.js';
 

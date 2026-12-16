@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { MikroORM } from '@mikro-orm/better-sqlite';
+import { MikroORM } from '@mikro-orm/sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AUTHZ_ENTITIES } from '../src/entities.js';
 import { MikroOrmAuthzStore } from '../src/mikro-orm-authz.store.js';

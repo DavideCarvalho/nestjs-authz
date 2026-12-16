@@ -1,17 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import {
+  compareUserRoleAssignments,
   DEFAULT_ROLE_SOURCE,
+  normalizeUserRef,
   type RoleAssignment,
   type RoleAssignmentFilter,
+  roleFilterNames,
   type UserAuthz,
   type UserRef,
   type UserRoleAssignment,
-  compareUserRoleAssignments,
-  normalizeUserRef,
-  roleFilterNames,
 } from '@dudousxd/nestjs-authz/store-kit';
-import { type SQL, and, eq, inArray, sql } from 'drizzle-orm';
-import { type AuthzTables, GLOBAL_TENANT, authzSchemaDdl, createAuthzTables } from './schema.js';
+import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { type AuthzTables, authzSchemaDdl, createAuthzTables, GLOBAL_TENANT } from './schema.js';
 import type {
   AuthzStoreOptions,
   DrizzlePgDatabase,

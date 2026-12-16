@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
 import { AuthzGuard, AuthzGuardStartupCheck } from './authz.guard.js';
-import { DEFAULT_CAN_ENDPOINT_PATH, createCanController } from './can-endpoint.controller.js';
+import { createCanController, DEFAULT_CAN_ENDPOINT_PATH } from './can-endpoint.controller.js';
 import { AuthzConsoleGate, CONSOLE_GATE } from './console.js';
 import { AuthzDecisionPublisher } from './decisions.js';
 import { AuthzDevTools } from './dev-tools.js';

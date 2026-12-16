@@ -4,7 +4,7 @@
 // so it works with any context version, and with none: a missing or older context reads as
 // tenancy off.
 import { CONTEXT_ACCESSOR } from '@dudousxd/nestjs-authz';
-import { type UserRef, normalizeUserRef } from '@dudousxd/nestjs-authz/store-kit';
+import { normalizeUserRef, type UserRef } from '@dudousxd/nestjs-authz/store-kit';
 import { ForbiddenException } from '@nestjs/common';
 import type { ModuleRef } from '@nestjs/core';
 
@@ -118,8 +118,7 @@ export class TenantRequiredError extends ForbiddenException {
 }
 
 type Tenancy =
-  | { enabled: false }
-  | { enabled: true; kinds: string[] | undefined; filter(): TenantFilter };
+  { enabled: false } | { enabled: true; kinds: string[] | undefined; filter(): TenantFilter };
 
 /** Is tenancy on for this module? Call per check: the context can change between requests. */
 function readTenancy(
@@ -286,7 +285,7 @@ export function resolveRbacTenant(input: ResolveRbacTenantInput): RbacTenant {
           ? matched.role
           : undefined);
       if (role === undefined || !inScope.has(level.id)) continue;
-      if (!Object.prototype.hasOwnProperty.call(map, role)) continue;
+      if (!Object.hasOwn(map, role)) continue;
       const mapped = map[role];
       for (const role of typeof mapped === 'string' ? [mapped] : (mapped ?? [])) roles.add(role);
     }

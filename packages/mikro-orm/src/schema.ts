@@ -1,4 +1,4 @@
-import type { EntityManager, MikroORM } from '@mikro-orm/core';
+import type { EntityManager, EntityName, MikroORM } from '@mikro-orm/core';
 import {
   DEFAULT_TABLE_NAMES,
   PermissionEntity,
@@ -24,7 +24,7 @@ const AUTHZ_ENTITY_TABLE_DEFAULTS: ReadonlyArray<readonly [{ name: string }, str
 function authzTables(em: EntityManager): string[] {
   const metadata = em.getMetadata();
   return AUTHZ_ENTITY_TABLE_DEFAULTS.map(
-    ([entity, fallback]) => metadata.find(entity.name)?.tableName ?? fallback,
+    ([entity, fallback]) => metadata.find(entity as unknown as EntityName)?.tableName ?? fallback,
   );
 }
 
@@ -49,7 +49,7 @@ function isOrm(value: MikroORM | EntityManager): value is MikroORM {
 function authzSchema(em: EntityManager): string | undefined {
   const metadata = em.getMetadata();
   for (const [entity] of AUTHZ_ENTITY_TABLE_DEFAULTS) {
-    const schema = metadata.find(entity.name)?.schema;
+    const schema = metadata.find(entity as unknown as EntityName)?.schema;
     if (schema !== undefined && schema !== '' && schema !== '*') return schema;
   }
   return undefined;
@@ -93,10 +93,14 @@ function generatorFor(em: EntityManager) {
 async function authzStatements(em: EntityManager): Promise<string[]> {
   const tables = authzTables(em);
   const sql = await generatorFor(em).getUpdateSchemaSQL({ safe: true, wrap: false });
+  const tablePattern = new RegExp(
+    `(?:^|[^A-Za-z0-9_])(${tables.join('|')})(?:__temp_alter)?(?![A-Za-z0-9_])`,
+    'i',
+  );
   const statements = sql
     .split(';')
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && tables.some((t) => new RegExp(`\\b${t}\\b`, 'i').test(s)));
+    .filter((s) => s.length > 0 && tablePattern.test(s));
   const schema = authzSchema(em);
   return schema !== undefined && isMysql(em) ? narrowToSchema(em, schema, statements) : statements;
 }

@@ -9,9 +9,9 @@ import { withAskedCheck } from './policies/authz-policy.js';
 import { PolicyIndex } from './policy-index.js';
 import { AuthzRbac } from './rbac.js';
 import {
+  normalizeScope,
   type ScopeConstraint,
   type ScopeMethod,
-  normalizeScope,
   scopeAll,
   scopeNone,
 } from './scope.js';

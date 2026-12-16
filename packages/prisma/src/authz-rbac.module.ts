@@ -18,16 +18,16 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { PrismaAuthzStore } from './prisma-authz.store.js';
-import { PRISMA_CLIENT, type PrismaAuthzClientLike } from './prisma-client.js';
+import { type PrismaAuthzClientLike } from './prisma-client.js';
 import {
   type AuthzTenancyOption,
+  acrossScopes,
+  inAnyScope,
   type RbacTenant,
+  rbacTenant,
   type TenantContextAccessor,
   type TenantContextCache,
   type TenantResolver,
-  acrossScopes,
-  inAnyScope,
-  rbacTenant,
 } from './tenancy.js';
 
 /** Injection token holding the {@link PrismaAuthzStore} the RBAC module manages. */

@@ -12,7 +12,15 @@
   "bugs": {
     "url": "https://github.com/DavideCarvalho/nestjs-authz/issues"
   },
-  "keywords": ["nestjs", "authorization", "authz", "testing", "gate", "policy", "fixtures"],
+  "keywords": [
+    "nestjs",
+    "authorization",
+    "authz",
+    "testing",
+    "gate",
+    "policy",
+    "fixtures"
+  ],
   "author": "Davi Carvalho <davi@goflip.ai>",
   "type": "module",
   "main": "./dist/index.js",
@@ -24,7 +32,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist/", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prepack": "node ../../scripts/check-package-exports.mjs",
     "build": "tsc -p tsconfig.json --incremental false",
@@ -43,14 +55,14 @@
   "devDependencies": {
     "@dudousxd/nestjs-authz": "workspace:^",
     "@nestjs/authorization": "1.0.0",
-    "@nestjs/common": "12.6.3",
-    "@nestjs/core": "12.6.3",
-    "@nestjs/testing": "12.6.3",
-    "@types/node": "24.19.4",
+    "@nestjs/common": "12.7.1",
+    "@nestjs/core": "12.7.1",
+    "@nestjs/testing": "12.7.1",
+    "@types/node": "26.6.12",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
-    "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24"

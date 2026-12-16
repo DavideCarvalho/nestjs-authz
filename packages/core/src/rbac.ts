@@ -7,10 +7,10 @@ import { PermissionCache } from './permission-cache.js';
 import { permissionSatisfied } from './permission-matcher.js';
 import type { PermissionProvider } from './permission-provider.js';
 import {
+  defaultRoleResolver,
   type RbacDescription,
   type RoleProvider,
   type RoleResolver,
-  defaultRoleResolver,
 } from './role-provider.js';
 import {
   AUTHZ_MODULE_OPTIONS,

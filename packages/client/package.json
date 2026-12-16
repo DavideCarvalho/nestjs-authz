@@ -12,7 +12,14 @@
   "bugs": {
     "url": "https://github.com/DavideCarvalho/nestjs-authz/issues"
   },
-  "keywords": ["nestjs", "authorization", "authz", "abilities", "can", "client"],
+  "keywords": [
+    "nestjs",
+    "authorization",
+    "authz",
+    "abilities",
+    "can",
+    "client"
+  ],
   "author": "Davi Carvalho <davi@goflip.ai>",
   "type": "module",
   "main": "./dist/index.js",
@@ -24,7 +31,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist/", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prepack": "node ../../scripts/check-package-exports.mjs",
     "build": "tsc -p tsconfig.json --incremental false",
@@ -33,8 +44,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24"

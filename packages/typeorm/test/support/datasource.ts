@@ -66,7 +66,7 @@ function baseOptions(): DataSourceOptions {
       database: process.env.AUTHZ_TEST_MYSQL_DB ?? 'authz_test',
     } as DataSourceOptions;
   }
-  return { type: 'sqlite', database: ':memory:' } as DataSourceOptions;
+  return { type: 'better-sqlite3', database: ':memory:' } as DataSourceOptions;
 }
 
 /** Resolved table names for one fixture, all under a shared unique prefix. */

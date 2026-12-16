@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { AuthzModule, Gate } from '@dudousxd/nestjs-authz';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Test } from '@nestjs/testing';
-import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
+import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 import type { DataSourceOptions } from 'typeorm';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { AUTHZ_RBAC_STORE, AuthzRbacModule } from '../src/authz-rbac.module.js';

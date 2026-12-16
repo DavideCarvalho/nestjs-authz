@@ -20,12 +20,12 @@ import {
 import { ModuleRef } from '@nestjs/core';
 import {
   type AuthzTenancyOption,
-  type RbacTenant,
-  type TenantContextAccessor,
-  type TenantResolver,
   acrossScopes,
   inAnyScope,
+  type RbacTenant,
   rbacTenant,
+  type TenantContextAccessor,
+  type TenantResolver,
 } from './tenancy.js';
 import { TypeOrmAuthzStore } from './typeorm-authz.store.js';
 import type { AuthzStoreOptions } from './types.js';

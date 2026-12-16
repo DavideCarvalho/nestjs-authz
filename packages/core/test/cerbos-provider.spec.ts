@@ -19,7 +19,7 @@ function fakeClient() {
   const checkResources = vi.fn(async (req: Parameters<CerbosClientLike['checkResources']>[0]) => ({
     isAllowed: ({ resource, action }: { resource: { id: string }; action: string }) => {
       const r = req.resources.find((c) => c.resource.id === resource.id);
-      if (!r || !r.actions.includes(action)) return undefined;
+      if (!r?.actions.includes(action)) return undefined;
       return action === 'read' || r.resource.attr?.owner === req.principal.id;
     },
   }));

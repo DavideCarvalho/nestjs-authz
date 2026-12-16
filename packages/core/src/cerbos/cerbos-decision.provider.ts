@@ -6,12 +6,7 @@ import { type CerbosFieldMapper, type CerbosPlanLike, cerbosPlanToScope } from '
 
 /** A Cerbos attribute value (JSON). */
 export type CerbosValue =
-  | string
-  | number
-  | boolean
-  | null
-  | CerbosValue[]
-  | { [key: string]: CerbosValue };
+  string | number | boolean | null | CerbosValue[] | { [key: string]: CerbosValue };
 
 /** The principal sent to Cerbos. */
 export interface CerbosPrincipal {

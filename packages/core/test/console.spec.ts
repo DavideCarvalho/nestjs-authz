@@ -20,14 +20,14 @@ import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   AuthzConsoleGate,
+  authorizeByPermission,
+  authorizeByRoles,
+  authorizeByToken,
   CONSOLE_GATE,
   type ConsoleAuthorize,
   type ConsoleAuthorizeResult,
   type ConsoleAuthorizer,
   type ConsoleAuthorizerClass,
-  authorizeByPermission,
-  authorizeByRoles,
-  authorizeByToken,
 } from '../src/console.js';
 import type { ContextAccessor } from '../src/context-accessor.js';
 import { Gate } from '../src/gate.js';

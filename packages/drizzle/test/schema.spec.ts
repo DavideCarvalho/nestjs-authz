@@ -2,10 +2,10 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import { DrizzleAuthzStore } from '../src/drizzle-authz.store.js';
 import {
-  DEFAULT_TABLE_NAMES,
   authzSchemaDdl,
   authzTables,
   createAuthzTables,
+  DEFAULT_TABLE_NAMES,
 } from '../src/schema.js';
 import { freshAuthzDb } from './support/db.js';
 

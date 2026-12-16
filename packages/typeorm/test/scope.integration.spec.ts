@@ -2,13 +2,13 @@ import 'reflect-metadata';
 import {
   AuthzModule,
   type AuthzModuleOptions,
+  and,
   CONTEXT_ACCESSOR,
+  eq,
   Gate,
+  or,
   PolicyFor,
   type ScopeConstraint,
-  and,
-  eq,
-  or,
   where,
 } from '@dudousxd/nestjs-authz';
 import { AuthorizationModule } from '@nestjs/authorization';

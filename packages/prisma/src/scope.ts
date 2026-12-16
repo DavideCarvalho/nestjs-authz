@@ -1,10 +1,10 @@
-import { assertSafeIdentifier } from '@dudousxd/nestjs-authz';
 import type {
   ScopeCondition,
   ScopeConstraint,
   ScopeNode,
   ScopeOperator,
 } from '@dudousxd/nestjs-authz';
+import { assertSafeIdentifier } from '@dudousxd/nestjs-authz';
 import type { Type } from '@nestjs/common';
 
 /**

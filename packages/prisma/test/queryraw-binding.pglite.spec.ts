@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaAuthzStore } from '../src/prisma-authz.store.js';
 import type { PrismaAuthzClientLike, PrismaModelDelegate } from '../src/prisma-client.js';
-import { TABLE, makeDelegate } from './support/pg-client.js';
+import { makeDelegate, TABLE } from './support/pg-client.js';
 
 /**
  * `$queryRaw` fast path against real SQL (PGlite, in-process Postgres), with a client

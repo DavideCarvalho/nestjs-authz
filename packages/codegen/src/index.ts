@@ -1,9 +1,5 @@
 import type { RouteDescriptor } from '@dudousxd/nestjs-codegen';
-import type {
-  CodegenExtension,
-  ExtensionContext,
-  LeafModel,
-} from '@dudousxd/nestjs-codegen/extension';
+import type { CodegenExtension, LeafModel } from '@dudousxd/nestjs-codegen/extension';
 import { type ClassDeclaration, Node, type Project, type SourceFile, SyntaxKind } from 'ts-morph';
 
 /**

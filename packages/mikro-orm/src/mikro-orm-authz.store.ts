@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import {
+  compareUserRoleAssignments,
   DEFAULT_ROLE_SOURCE,
+  normalizeUserRef,
   type RoleAssignment,
   type RoleAssignmentFilter,
+  roleFilterNames,
   type UserAuthz,
   type UserRef,
   type UserRoleAssignment,
-  compareUserRoleAssignments,
-  normalizeUserRef,
-  roleFilterNames,
 } from '@dudousxd/nestjs-authz/store-kit';
-import type { EntityManager, MikroORM } from '@mikro-orm/core';
+import type { EntityManager, EntityName } from '@mikro-orm/core';
 import {
   GLOBAL_TENANT,
   PermissionEntity,
@@ -76,7 +76,10 @@ export class MikroOrmAuthzStore {
 
   /** True when the user-role entity maps `tenantId` (built with `tenantScoped: true`). */
   private tenantScoped(em: EntityManager): boolean {
-    return em.getMetadata().find(UserRoleEntity.name)?.properties.tenantId !== undefined;
+    return (
+      (em.getMetadata().find(UserRoleEntity)?.properties as Record<string, unknown> | undefined)
+        ?.tenantId !== undefined
+    );
   }
 
   /** The `tenantId` value of a written assignment (`{}` without the column). */
@@ -228,15 +231,21 @@ export class MikroOrmAuthzStore {
     if (names.length === 0) return out;
     const em = this.em.fork();
     const meta = em.getMetadata();
-    const role = meta.get(RoleEntity.name);
-    const perm = meta.get(PermissionEntity.name);
-    const rolePerm = meta.get(RolePermissionEntity.name);
-    const col = (m: typeof role, prop: string): string => {
+    const role = meta.get(RoleEntity);
+    const perm = meta.get(PermissionEntity);
+    const rolePerm = meta.get(RolePermissionEntity);
+    const col = (
+      m: {
+        properties: Record<string, { fieldNames?: readonly string[] } | undefined>;
+        className?: string;
+      },
+      prop: string,
+    ): string => {
       const field = m.properties[prop]?.fieldNames?.[0];
-      if (!field) throw new Error(`Missing column metadata for ${m.className}.${prop}`);
+      if (!field) throw new Error(`Missing column metadata for ${m.className ?? 'entity'}.${prop}`);
       return field;
     };
-    const table = (m: typeof role) => tableRef(em, m);
+    const table = (m: { tableName: string; schema?: string | undefined }) => tableRef(em, m);
     // Identifiers come from entity metadata (trusted); role names are bound parameters.
     const sql =
       `select r.${col(role, 'name')} as role, p.${col(perm, 'name')} as permission ` +
@@ -281,7 +290,13 @@ export class MikroOrmAuthzStore {
       ...tenant,
     });
     if (existing) return;
-    em.create(UserRoleEntity, { userType: type, userId: id, roleId, source, ...tenant });
+    em.create(UserRoleEntity, {
+      userType: type,
+      userId: id,
+      roleId,
+      source,
+      ...tenant,
+    } as UserRoleEntity);
     await em.flush();
   }
 
@@ -330,7 +345,13 @@ export class MikroOrmAuthzStore {
     await em.transactional(async (tx) => {
       await tx.nativeDelete(UserRoleEntity, { userType: type, userId: id, source, ...tenant });
       for (const roleId of roleIds) {
-        tx.create(UserRoleEntity, { userType: type, userId: id, roleId, source, ...tenant });
+        tx.create(UserRoleEntity, {
+          userType: type,
+          userId: id,
+          roleId,
+          source,
+          ...tenant,
+        } as UserRoleEntity);
       }
       await tx.flush();
     });
@@ -454,14 +475,20 @@ export class MikroOrmAuthzStore {
 
     // Derive physical table + column names from metadata so we honor re-decorated entities.
     const meta = em.getMetadata();
-    const perm = meta.get(PermissionEntity.name);
-    const rolePerm = meta.get(RolePermissionEntity.name);
-    const userRole = meta.get(UserRoleEntity.name);
+    const perm = meta.get(PermissionEntity);
+    const rolePerm = meta.get(RolePermissionEntity);
+    const userRole = meta.get(UserRoleEntity);
 
     /** First physical column name for an entity property, from live metadata. */
-    const col = (m: typeof perm, prop: string): string => {
+    const col = (
+      m: {
+        properties: Record<string, { fieldNames?: readonly string[] } | undefined>;
+        className?: string;
+      },
+      prop: string,
+    ): string => {
       const field = m.properties[prop]?.fieldNames?.[0];
-      if (!field) throw new Error(`Missing column metadata for ${m.className}.${prop}`);
+      if (!field) throw new Error(`Missing column metadata for ${m.className ?? 'entity'}.${prop}`);
       return field;
     };
 
@@ -542,8 +569,14 @@ export function assertSchemaSupported(em: EntityManager): void {
   const platform = em.getPlatform().constructor.name;
   if (!/sqlite/i.test(platform)) return;
   const metadata = em.getMetadata();
-  for (const entity of [RoleEntity, PermissionEntity, RolePermissionEntity, UserRoleEntity]) {
-    const schema = metadata.find(entity.name)?.schema;
+  const entities: EntityName[] = [
+    RoleEntity,
+    PermissionEntity,
+    RolePermissionEntity,
+    UserRoleEntity,
+  ];
+  for (const entity of entities) {
+    const schema = metadata.find(entity)?.schema;
     if (schema !== undefined && schema !== '' && schema !== '*') {
       throw new Error(
         `nestjs-authz: \`schema: '${schema}'\` is not supported on SQLite, which has no schemas. Build the entities without \`schema\`, or use Postgres or MySQL.`,

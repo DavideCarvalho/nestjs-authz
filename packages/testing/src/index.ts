@@ -22,23 +22,23 @@ import {
   BoundGate,
   Gate,
   type GateFn,
+  getStaticCanArgs,
   PERMISSION_PROVIDER,
   type PermissionProvider,
-  ROLE_PROVIDER,
   type Resource,
   type ResourceResolver,
+  ROLE_PROVIDER,
   type RoleProvider,
+  routeRequirements,
   type SuperAdminHook,
   type User,
-  getStaticCanArgs,
-  routeRequirements,
 } from '@dudousxd/nestjs-authz';
 import { AuthorizationModule } from '@nestjs/authorization';
 import type { ExecutionContext, Provider, Type } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-export { FakePermissionProvider, FakeRoleProvider } from './fakes.js';
 export type { FakePermissionGrants } from './fakes.js';
+export { FakePermissionProvider, FakeRoleProvider } from './fakes.js';
 
 /** Fixture configuration for {@link buildGate}. Every field is optional. */
 export interface BuildGateOptions {

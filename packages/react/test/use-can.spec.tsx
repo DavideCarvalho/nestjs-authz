@@ -12,6 +12,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function ResourceProbe({ id, renders }: { id: string; renders: boolean[] }) {
+  const { allowed } = useCan('update', { type: 'Post', id });
+  renders.push(allowed);
+  return null;
+}
+
+function CanProbe({ renders }: { renders: boolean[] }) {
+  renders.push(useCan('post.create').allowed);
+  return null;
+}
+
 function wrapperWith(store: AbilityStore) {
   return ({ children }: { children: ReactNode }) => (
     <AuthzProvider store={store}>{children}</AuthzProvider>
@@ -78,15 +89,10 @@ describe('useCan — synchronous reads from a hydrated store', () => {
     // so we can assert the synchronous render value and not the act()-flushed
     // one — the stale verdict was visible exactly for that pre-effect render.
     const renders: boolean[] = [];
-    function Probe({ id }: { id: string }) {
-      const { allowed } = useCan('update', { type: 'Post', id });
-      renders.push(allowed);
-      return null;
-    }
 
     const { rerender } = render(
       <AuthzProvider store={store}>
-        <Probe id="A" />
+        <ResourceProbe id="A" renders={renders} />
       </AuthzProvider>,
     );
     expect(renders.at(-1)).toBe(true);
@@ -94,7 +100,7 @@ describe('useCan — synchronous reads from a hydrated store', () => {
     const before = renders.length;
     rerender(
       <AuthzProvider store={store}>
-        <Probe id="B" />
+        <ResourceProbe id="B" renders={renders} />
       </AuthzProvider>,
     );
 
@@ -138,13 +144,9 @@ describe('<Can> — conditional rendering', () => {
     // No explicit store: provider seeds a fresh store from `abilities`. An inline
     // `options={{...}}` (new identity each render) must NOT rebuild that store.
     const renders: boolean[] = [];
-    function Probe() {
-      renders.push(useCan('post.create').allowed);
-      return null;
-    }
     const tree = (
       <AuthzProvider abilities={{ 'post.create': true }} options={{ fallback: 'deny' }}>
-        <Probe />
+        <CanProbe renders={renders} />
       </AuthzProvider>
     );
     const { rerender } = render(tree);
@@ -153,7 +155,7 @@ describe('<Can> — conditional rendering', () => {
     // Re-render with a brand-new inline options object identity.
     rerender(
       <AuthzProvider abilities={{ 'post.create': true }} options={{ fallback: 'deny' }}>
-        <Probe />
+        <CanProbe renders={renders} />
       </AuthzProvider>,
     );
     expect(renders.every((v) => v === true)).toBe(true);

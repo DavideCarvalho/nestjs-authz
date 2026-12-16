@@ -1,15 +1,15 @@
 import 'reflect-metadata';
-import { PermissionPolicy, PolicyFor, Roles, byId, permission } from '@dudousxd/nestjs-authz';
+import { byId, PermissionPolicy, PolicyFor, permission, Roles } from '@dudousxd/nestjs-authz';
 import { Can } from '@nestjs/authorization';
 import { describe, expect, it } from 'vitest';
 import {
   AuthzAssertionError,
-  FakePermissionProvider,
-  FakeRoleProvider,
   buildBoundGate,
   buildGate,
   expectCan,
   expectCannot,
+  FakePermissionProvider,
+  FakeRoleProvider,
   requirementsOf,
 } from '../src/index.js';
 

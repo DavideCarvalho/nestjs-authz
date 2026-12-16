@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-authz-prisma
 
+## 1.0.0
+
+### Major Changes
+
+- [#117](https://github.com/DavideCarvalho/nestjs-authz/pull/117) [`2fd63c9`](https://github.com/DavideCarvalho/nestjs-authz/commit/2fd63c9bc844f246138c5c18eb6ab45f4a99fced) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Refresh dependencies to their latest versions and promote every package still at 0.x to 1.0.0.
+
 ## 0.8.1
 
 ### Patch Changes

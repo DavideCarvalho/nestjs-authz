@@ -4,9 +4,9 @@ import {
   CONTEXT_ACCESSOR,
   Gate,
   PermissionPolicy,
+  permission,
   RolePolicy,
   Roles,
-  permission,
 } from '@dudousxd/nestjs-authz';
 import { AuthorizationModule, Can } from '@nestjs/authorization';
 import { Controller, Get } from '@nestjs/common';

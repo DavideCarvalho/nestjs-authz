@@ -3,7 +3,7 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaAuthzStore } from '../src/prisma-authz.store.js';
 import type { PrismaAuthzClientLike } from '../src/prisma-client.js';
-import { TABLE, makeDelegate } from './support/pg-client.js';
+import { makeDelegate, TABLE } from './support/pg-client.js';
 
 /**
  * Real Postgres: models with `@@schema("authz_s")`, the raw fast path naming the schema, and

@@ -2,19 +2,19 @@ import 'reflect-metadata';
 import {
   AuthzModule,
   type AuthzModuleOptions,
+  and,
   CONTEXT_ACCESSOR,
+  eq,
   Gate,
+  or,
   PolicyFor,
   type ScopeConstraint,
-  and,
-  eq,
-  or,
   where,
 } from '@dudousxd/nestjs-authz';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type PrismaWhere, applyScope, compileScope } from '../src/scope.js';
+import { applyScope, compileScope, type PrismaWhere } from '../src/scope.js';
 
 /**
  * Prisma's RBAC adapter deliberately avoids a `prisma generate` step, so there is no

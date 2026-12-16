@@ -1,18 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { assertSafeIdentifier } from '@dudousxd/nestjs-authz';
 import {
+  compareUserRoleAssignments,
   DEFAULT_ROLE_SOURCE,
+  normalizeUserRef,
   type RoleAssignment,
   type RoleAssignmentFilter,
+  roleFilterNames,
   type UserAuthz,
   type UserRef,
   type UserRoleAssignment,
-  compareUserRoleAssignments,
-  normalizeUserRef,
-  roleFilterNames,
 } from '@dudousxd/nestjs-authz/store-kit';
 import type { DataSource } from 'typeorm';
-import { DEFAULT_TABLE_NAMES, GLOBAL_TENANT, assertSchemaName } from './entities.js';
+import { assertSchemaName, DEFAULT_TABLE_NAMES, GLOBAL_TENANT } from './entities.js';
 import { assertSchemaSupported, ensureAuthzSchema } from './schema.js';
 import { Placeholders } from './sql.js';
 import type { AuthzStoreOptions, RoleAssignmentScope, TenantScope } from './types.js';

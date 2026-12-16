@@ -2,22 +2,17 @@ import 'reflect-metadata';
 import {
   AuthzModule,
   type AuthzModuleOptions,
+  and,
   CONTEXT_ACCESSOR,
+  eq,
   Gate,
+  or,
   PolicyFor,
   type ScopeConstraint,
-  and,
-  eq,
-  or,
   where,
 } from '@dudousxd/nestjs-authz';
-import {
-  Entity,
-  type EntityManager,
-  MikroORM,
-  PrimaryKey,
-  Property,
-} from '@mikro-orm/better-sqlite';
+import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
+import { type EntityManager, MikroORM } from '@mikro-orm/sqlite';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -83,7 +78,7 @@ describe('MikroORM applyScope (integration, sqlite)', () => {
       entities: [Post],
       allowGlobalContext: true,
     });
-    await orm.getSchemaGenerator().createSchema();
+    await orm.em.getPlatform().getSchemaGenerator(orm.em.getDriver(), orm.em).create();
     em = orm.em.fork();
     await seed(em);
   });

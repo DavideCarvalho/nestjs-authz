@@ -12,8 +12,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuthzRbacModule } from '../../../packages/mikro-orm/src/authz-rbac.module.js';
 import {
   AUTHZ_ENTITIES,
-  RoleEntity,
   createAuthzEntitySchemas,
+  RoleEntity,
 } from '../../../packages/mikro-orm/src/entities.js';
 import { MikroOrmAuthzStore } from '../../../packages/mikro-orm/src/mikro-orm-authz.store.js';
 import { AuthzRoleRepository } from '../../../packages/mikro-orm/src/repositories.js';

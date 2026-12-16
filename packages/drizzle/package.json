@@ -33,7 +33,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist/", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prepack": "node ../../scripts/check-package-exports.mjs",
     "build": "tsc -p tsconfig.json --incremental false",
@@ -47,30 +51,30 @@
     "@nestjs/authorization": "^0.1.3 || ^1.0.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/core": "^12.0.0",
+    "@nestjs/drizzle": ">=0.0.2",
     "drizzle-orm": ">=0.40.0 <1.0.0",
-    "reflect-metadata": ">=0.1.13",
-    "@nestjs/drizzle": ">=0.0.2"
+    "reflect-metadata": ">=0.1.13"
   },
   "devDependencies": {
     "@dudousxd/nestjs-authz": "workspace:^",
-    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite": "0.6.3",
     "@nestjs/authorization": "1.0.0",
-    "@nestjs/common": "12.6.3",
-    "@nestjs/core": "12.6.3",
+    "@nestjs/common": "12.7.1",
+    "@nestjs/core": "12.7.1",
     "@nestjs/drizzle": "0.0.2",
-    "@nestjs/platform-express": "12.6.3",
-    "@nestjs/testing": "12.6.3",
-    "@testcontainers/postgresql": "12.2.2",
-    "@types/node": "24.19.4",
+    "@nestjs/platform-express": "12.7.1",
+    "@nestjs/testing": "12.7.1",
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
-    "@types/supertest": "6.0.3",
+    "@types/supertest": "7.2.1",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
-    "supertest": "7.2.2",
-    "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "supertest": "7.3.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24"

@@ -8,19 +8,19 @@ import { Controller, Get, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  type CanArgsResolver,
-  STATIC_CAN_ARGS,
   byId,
+  type CanArgsResolver,
   getStaticCanArgs,
   permission,
   roles,
+  STATIC_CAN_ARGS,
   staticCanArgs,
 } from '../src/helpers.js';
 import {
+  isOfficialPolicy,
   OFFICIAL_CAN_ANYONE_METADATA,
   OFFICIAL_CAN_METADATA,
   OFFICIAL_POLICY_METADATA,
-  isOfficialPolicy,
   readCanRequirements,
   routeRequirements,
 } from '../src/official.js';

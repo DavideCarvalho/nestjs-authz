@@ -3,10 +3,10 @@ import { runInTenantScope, runWithoutRequiredTenant } from '@dudousxd/nestjs-aut
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   type AuthzTenancyOption,
+  resolveRbacTenant,
   type TenantContextAccessor,
   type TenantFilter,
   TenantRequiredError,
-  resolveRbacTenant,
 } from '../src/tenancy.js';
 
 const SLOT = Symbol.for('@dudousxd/nestjs-diagnostics:accessor');

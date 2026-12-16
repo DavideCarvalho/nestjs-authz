@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaAuthzStore } from '../src/prisma-authz.store.js';
 import type { PrismaAuthzClientLike, PrismaModelDelegate } from '../src/prisma-client.js';
-import { TABLE, makeDelegate } from './support/pg-client.js';
+import { makeDelegate, TABLE } from './support/pg-client.js';
 
 /**
  * The `schema` option: models with `@@schema("authz")`, and the store's raw fast path naming

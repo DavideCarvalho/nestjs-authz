@@ -1,29 +1,29 @@
 export const VERSION = '0.3.1';
 
-export { AuthzInertiaModule } from './module.js';
-export { AuthzInertiaInterceptor } from './authz-inertia.interceptor.js';
+export { authorizeResource, authorizeResourceForUser } from './authorize-resource.js';
 export {
   AuthzDenialFilter,
-  DEFAULT_LOGIN_URL,
   DEFAULT_FORBIDDEN_URL,
+  DEFAULT_LOGIN_URL,
 } from './authz-denial.filter.js';
-export { createAuthzShare, DEFAULT_PROP_KEY } from './share.js';
-export type { CreateAuthzShareOptions } from './share.js';
-export {
-  resolveClassAbilities,
-  defaultAbilityNamer,
-} from './resolve-abilities.js';
+export { AuthzInertiaInterceptor } from './authz-inertia.interceptor.js';
+export { AuthzInertiaModule } from './module.js';
 export type {
-  CanMap,
   AbilityNamer,
+  CanMap,
   ResolveAbilitiesOptions,
 } from './resolve-abilities.js';
-export { authorizeResource, authorizeResourceForUser } from './authorize-resource.js';
+export {
+  defaultAbilityNamer,
+  resolveClassAbilities,
+} from './resolve-abilities.js';
+export type { CreateAuthzShareOptions } from './share.js';
+export { createAuthzShare, DEFAULT_PROP_KEY } from './share.js';
 export { AUTHZ_INERTIA_OPTIONS } from './tokens.js';
 export type {
-  AuthzInertiaOptions,
   AuthzDenialOptions,
-  SharedAuthProps,
+  AuthzInertiaOptions,
   InertiaShareable,
   RequestWithInertia,
+  SharedAuthProps,
 } from './types.js';

@@ -1,16 +1,16 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { AuthzModule, Gate } from '@dudousxd/nestjs-authz';
-import { MikroORM as SqliteOrm } from '@mikro-orm/better-sqlite';
 import type { EntityManager, MikroORM } from '@mikro-orm/core';
 import { MikroORM as MysqlOrm } from '@mikro-orm/mysql';
 import { MikroORM as PgOrm } from '@mikro-orm/postgresql';
+import { MikroORM as SqliteOrm } from '@mikro-orm/sqlite';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AuthzRbacModule } from '../src/authz-rbac.module.js';
 import { createAuthzEntitySchemas } from '../src/entities.js';
-import { MikroOrmAuthzStore } from '../src/mikro-orm-authz.store.js';
+import { assertSchemaSupported, MikroOrmAuthzStore } from '../src/mikro-orm-authz.store.js';
 import { authzSchemaSql, ensureAuthzSchema } from '../src/schema.js';
 
 /**
@@ -37,20 +37,23 @@ function names() {
 }
 
 describe('schema option on SQLite', () => {
-  it('the store and ensureAuthzSchema fail with a clear message', async () => {
+  it('MikroORM rejects a schema on SQLite at init, and the store guard rejects injected metadata', async () => {
     const { tables } = names();
-    const orm = await SqliteOrm.init({
-      dbName: ':memory:',
-      entities: createAuthzEntitySchemas(tables, { schema: 'authz' }).all,
-      allowGlobalContext: true,
-    });
-    try {
-      const em = orm.em as unknown as EntityManager;
-      expect(() => new MikroOrmAuthzStore(em)).toThrow(/not supported on SQLite/);
-      await expect(ensureAuthzSchema(em)).rejects.toThrow(/not supported on SQLite/);
-    } finally {
-      await orm.close(true);
-    }
+    await expect(
+      SqliteOrm.init({
+        dbName: ':memory:',
+        entities: createAuthzEntitySchemas(tables, { schema: 'authz' }).all,
+        allowGlobalContext: true,
+      }),
+    ).rejects.toThrow(/SQLite cannot address it/);
+
+    const fakeEm = {
+      getPlatform: () => ({ constructor: { name: 'SqlitePlatform' } }),
+      getMetadata: () => ({ find: () => ({ schema: 'authz' }) }),
+    } as unknown as EntityManager;
+    expect(() => new MikroOrmAuthzStore(fakeEm)).toThrow(/not supported on SQLite/);
+    await expect(ensureAuthzSchema(fakeEm)).rejects.toThrow(/not supported on SQLite/);
+    expect(() => assertSchemaSupported(fakeEm)).toThrow(/not supported on SQLite/);
   });
 
   it('validates the name', () => {

@@ -1,15 +1,6 @@
 import 'reflect-metadata';
 import { describe, expect, it } from 'vitest';
-import {
-  type ScopeConstraint,
-  and,
-  eq,
-  normalizeScope,
-  or,
-  scopeAll,
-  scopeNone,
-  where,
-} from '../src/scope.js';
+import { and, eq, normalizeScope, or, scopeAll, scopeNone, where } from '../src/scope.js';
 
 describe('scope AST builders', () => {
   it('eq builds an equality condition', () => {

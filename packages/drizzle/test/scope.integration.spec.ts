@@ -18,9 +18,9 @@ import { integer, pgTable, serial, text } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { applyScope, compileScope } from '../src/scope.js';
 import {
-  type TestDb,
   describeIntegration,
   openDb,
+  type TestDb,
   targetDialect,
   uniquePrefix,
 } from './support/db.js';

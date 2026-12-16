@@ -1,4 +1,4 @@
-import { Gate, PolicyIndex, currentUserOf } from '@dudousxd/nestjs-authz';
+import { currentUserOf, Gate, PolicyIndex } from '@dudousxd/nestjs-authz';
 import {
   type CallHandler,
   type ExecutionContext,

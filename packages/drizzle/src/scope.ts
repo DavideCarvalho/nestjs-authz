@@ -1,10 +1,8 @@
 import type { ScopeCondition, ScopeConstraint, ScopeNode } from '@dudousxd/nestjs-authz';
 import type { Type } from '@nestjs/common';
 import {
-  type Column,
-  type SQL,
-  Table,
   and,
+  type Column,
   eq,
   getTableColumns,
   gt,
@@ -18,7 +16,9 @@ import {
   ne,
   notInArray,
   or,
+  type SQL,
   sql,
+  Table,
 } from 'drizzle-orm';
 
 /**

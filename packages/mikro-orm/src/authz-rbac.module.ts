@@ -20,13 +20,13 @@ import { ModuleRef } from '@nestjs/core';
 import type { MikroOrmAuthzStore } from './mikro-orm-authz.store.js';
 import {
   type AuthzTenancyOption,
+  acrossScopes,
+  inAnyScope,
   type RbacTenant,
+  rbacTenant,
   type TenantContextAccessor,
   type TenantContextCache,
   type TenantResolver,
-  acrossScopes,
-  inAnyScope,
-  rbacTenant,
 } from './tenancy.js';
 
 /** Injection token holding the {@link MikroOrmAuthzStore} the RBAC module manages. */

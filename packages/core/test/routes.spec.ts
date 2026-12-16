@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Can, Policy } from '@nestjs/authorization';
 import { Controller, Get, type INestApplication, Req } from '@nestjs/common';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, it } from 'vitest';
 import { Permission, Roles } from '../src/decorator/roles.decorator.js';
 import { ability, authorizedResource, byId, permission, roles } from '../src/helpers.js';
 import { PolicyFor } from '../src/links.js';

@@ -4,12 +4,11 @@ import {
   CONTEXT_ACCESSOR,
   Gate,
   PermissionPolicy,
+  permission,
   RolePolicy,
   Roles,
-  permission,
 } from '@dudousxd/nestjs-authz';
-import { Can } from '@nestjs/authorization';
-import { AuthorizationModule } from '@nestjs/authorization';
+import { AuthorizationModule, Can } from '@nestjs/authorization';
 import { Controller, Get } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';

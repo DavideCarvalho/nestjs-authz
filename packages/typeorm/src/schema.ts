@@ -8,13 +8,13 @@ import {
 } from 'typeorm';
 import { TableUtils } from 'typeorm/schema-builder/util/TableUtils.js';
 import {
+  assertSchemaName,
   DEFAULT_TABLE_NAMES,
   PermissionEntity,
   RoleEntity,
   RolePermissionEntity,
   UserPermissionEntity,
   UserRoleEntity,
-  assertSchemaName,
 } from './entities.js';
 import type { AuthzStoreOptions, TableNames } from './types.js';
 

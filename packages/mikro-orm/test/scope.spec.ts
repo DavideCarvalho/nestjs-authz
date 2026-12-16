@@ -10,10 +10,11 @@ import { compileScope } from '../src/scope.js';
  */
 function isAlwaysFalse(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
-  const entries = Object.entries(value as Record<string, unknown>);
-  if (entries.length !== 1) return false;
-  const [key, val] = entries[0] as [string, unknown];
-  const frag = RawQueryFragment.getKnownFragment(key, false);
+  const keys = Reflect.ownKeys(value as object);
+  if (keys.length !== 1) return false;
+  const key = keys[0] as string | symbol;
+  const val = (value as Record<PropertyKey, unknown>)[key];
+  const frag = RawQueryFragment.getKnownFragment(key);
   return frag?.sql === '1' && val === 0;
 }
 

@@ -5,7 +5,7 @@ import {
   type CanResolver,
   createCan,
 } from '@dudousxd/nestjs-authz-client';
-import { type ReactNode, createContext, createElement, useContext, useMemo } from 'react';
+import { createContext, createElement, type ReactNode, useContext, useMemo } from 'react';
 
 /** Value held by the {@link AuthzContext}. */
 export interface AuthzContextValue {

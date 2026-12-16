@@ -21,12 +21,12 @@ import { ModuleRef } from '@nestjs/core';
 import { DrizzleAuthzStore } from './drizzle-authz.store.js';
 import {
   type AuthzTenancyOption,
-  type RbacTenant,
-  type TenantContextAccessor,
-  type TenantResolver,
   acrossScopes,
   inAnyScope,
+  type RbacTenant,
   rbacTenant,
+  type TenantContextAccessor,
+  type TenantResolver,
 } from './tenancy.js';
 import type { AuthzStoreOptions } from './types.js';
 

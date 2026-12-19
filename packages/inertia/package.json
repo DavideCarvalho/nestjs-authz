@@ -63,7 +63,7 @@
   },
   "devDependencies": {
     "@dudousxd/nestjs-authz": "workspace:^",
-    "@dudousxd/nestjs-inertia": "3.0.1",
+    "@dudousxd/nestjs-inertia": "3.0.2",
     "@nestjs/authorization": "1.0.0",
     "@nestjs/common": "12.7.1",
     "@nestjs/core": "12.7.1",

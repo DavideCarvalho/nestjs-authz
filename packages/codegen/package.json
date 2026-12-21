@@ -59,7 +59,7 @@
     "@dudousxd/nestjs-authz-client": "workspace:^",
     "@dudousxd/nestjs-codegen": "0.32.0",
     "ts-morph": "28.0.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "engines": {

@@ -145,7 +145,8 @@ the optional `cacheScope(user): string`.
 The ORM adapters can also reuse store reads across requests, off by default:
 `AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } })`. Changes through a store on the same
 connection apply to the next request; any other change (another instance, raw SQL, a transaction
-committed later) after at most `ttlMs`, or at once after `AuthzGrantsCache.forget(user)` / `.clear()`.
+committed later) after at most `ttlMs`, or at once after `AuthzGrantsCache.forget(user)` (that
+user's grants changed) / `.clear()` (what a role grants changed).
 
 ### Zero-table role checks (no provider)
 

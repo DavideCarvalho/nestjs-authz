@@ -116,7 +116,8 @@ AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } });
 
 A change made through a store on the same connection applies to the next request. Any other change
 (another instance, raw SQL, a transaction you commit later) applies at most `ttlMs` after the entry
-was read, or at once when you inject `AuthzGrantsCache` and call `forget(user)` or `clear()`.
+was read, or at once when you inject `AuthzGrantsCache` and call `forget(user)` (that user's roles or
+permissions changed) or `clear()` (what a role grants changed).
 
 ## Query scopes
 

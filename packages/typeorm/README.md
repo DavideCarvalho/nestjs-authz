@@ -105,6 +105,19 @@ Roles mapped with `roles` apply only inside that tenant and only to the context'
 The `tenant` resolver returns a tenant id, `null` for the global scope, or `undefined` to fall
 back to the context.
 
+## Caching across requests
+
+Each request reads a user's roles and permissions from the store once. `cache` reuses them across
+requests, per user and tenant. It is off by default:
+
+```ts
+AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } });
+```
+
+A change made through a store on the same connection applies to the next request. Any other change
+(another instance, raw SQL, a transaction you commit later) applies at most `ttlMs` after the entry
+was read, or at once when you inject `AuthzGrantsCache` and call `forget(user)` or `clear()`.
+
 ## Query scopes
 
 ```ts

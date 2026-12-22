@@ -23,6 +23,7 @@ export {
   UserPermissionEntity,
   UserRoleEntity,
 } from './entities.js';
+export { type AuthzCacheOptions, AuthzGrantsCache } from './grants-cache.js';
 export { createAuthzTables, ensureAuthzSchema } from './schema.js';
 export type { CompiledScope, ScopeResolver } from './scope.js';
 export { applyScope, applyScopeConstraint, compileScope } from './scope.js';

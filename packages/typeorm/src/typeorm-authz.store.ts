@@ -13,6 +13,7 @@ import {
 } from '@dudousxd/nestjs-authz/store-kit';
 import type { DataSource } from 'typeorm';
 import { assertSchemaName, DEFAULT_TABLE_NAMES, GLOBAL_TENANT } from './entities.js';
+import { changesGrants } from './grants-cache.js';
 import { assertSchemaSupported, ensureAuthzSchema } from './schema.js';
 import { Placeholders } from './sql.js';
 import type { AuthzStoreOptions, RoleAssignmentScope, TenantScope } from './types.js';
@@ -58,6 +59,11 @@ export class TypeOrmAuthzStore {
       assertSchemaName(this.schema);
       assertSchemaSupported(dataSource, this.schema);
     }
+  }
+
+  /** @internal What the caches over this store listen on: shared by every store on this connection. */
+  grantsSource(): object {
+    return this.dataSource;
   }
 
   /** Create/upgrade the RBAC tables (delegates to {@link ensureAuthzSchema}). */
@@ -163,6 +169,7 @@ export class TypeOrmAuthzStore {
   // --- role ↔ permission ---
 
   /** Grant a permission to a role (creating both by name if needed). Idempotent. */
+  @changesGrants('everyone')
   async givePermissionToRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.createRole(roleName);
     const permissionId = await this.createPermission(permissionName);
@@ -176,6 +183,7 @@ export class TypeOrmAuthzStore {
   }
 
   /** Revoke a permission from a role. No-op if either is absent or not linked. */
+  @changesGrants('everyone')
   async revokePermissionFromRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.findRoleId(roleName);
     const permissionId = await this.findPermissionId(permissionName);
@@ -199,6 +207,7 @@ export class TypeOrmAuthzStore {
    * tenants, all sources), in one transaction. Returns whether the role existed. The permissions
    * themselves are kept (other roles or direct grants may use them).
    */
+  @changesGrants('everyone')
   async deleteRole(roleName: string): Promise<boolean> {
     return this.dataSource.transaction(async (manager) => {
       const p = this.params();
@@ -229,6 +238,7 @@ export class TypeOrmAuthzStore {
    * delete + re-insert of the links runs in one transaction. An empty list leaves the role with
    * no permissions.
    */
+  @changesGrants('everyone')
   async syncRolePermissions(roleName: string, permissionNames: readonly string[]): Promise<void> {
     const roleId = await this.createRole(roleName);
     const permissionIds: string[] = [];
@@ -292,6 +302,7 @@ export class TypeOrmAuthzStore {
    * applies in every tenant (and in an unscoped check). The same `(user, role)` can
    * be assigned in multiple tenants independently.
    */
+  @changesGrants('user')
   async assignRole(user: UserRef, roleName: string, scope?: RoleAssignmentScope): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const roleId = await this.createRole(roleName);
@@ -323,6 +334,7 @@ export class TypeOrmAuthzStore {
    * IdP) are untouched, so a role held both manually and via SSO survives an SSO sync that drops
    * it. Roles are created by name when missing. Runs in a transaction.
    */
+  @changesGrants('user')
   async setUserRoles(
     user: UserRef,
     roleNames: readonly string[],
@@ -354,6 +366,7 @@ export class TypeOrmAuthzStore {
    * it removes the GLOBAL assignment (tenant `''`). With `{ source }` only that source's
    * assignment is removed; without it the role is removed from EVERY source.
    */
+  @changesGrants('user')
   async removeRole(user: UserRef, roleName: string, scope?: RoleAssignmentScope): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const roleId = await this.findRoleId(roleName);
@@ -375,6 +388,7 @@ export class TypeOrmAuthzStore {
    * Delete every role assignment (all tenants, all sources) and every DIRECT permission of the
    * user — e.g. when the account is deleted. One transaction. Roles and permissions are kept.
    */
+  @changesGrants('user')
   async removeUser(user: UserRef): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     await this.dataSource.transaction(async (manager) => {
@@ -397,6 +411,7 @@ export class TypeOrmAuthzStore {
    * needed) — no role required. Mirrors Laravel/spatie's `$user->givePermissionTo`.
    * Idempotent.
    */
+  @changesGrants('user')
   async giveUserPermission(user: UserRef, permissionName: string): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const permissionId = await this.createPermission(permissionName);
@@ -414,6 +429,7 @@ export class TypeOrmAuthzStore {
    * Only the direct grant is removed — a permission the user ALSO has via a role
    * survives.
    */
+  @changesGrants('user')
   async revokeUserPermission(user: UserRef, permissionName: string): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const permissionId = await this.findPermissionId(permissionName);
@@ -573,13 +589,13 @@ export class TypeOrmAuthzStore {
   async getPermissionsForUser(user: UserRef, scope?: TenantScope): Promise<string[]> {
     const { type, id } = normalizeUserRef(user);
 
-    // Role-derived (tenant-aware).
-    const pr = this.params();
-    const rUserType = pr.next();
-    const rUserId = pr.next();
-    const rFilter = this.tenantFilter('ur', scope, pr);
-    const roleRows = (await this.dataSource.query(
-      `SELECT DISTINCT p.${this.col('name')} AS name
+    // Role-derived grants (tenant-aware), then direct ones (not tenant-scoped), in one statement.
+    const p = this.params();
+    const rUserType = p.next();
+    const rUserId = p.next();
+    const rFilter = this.tenantFilter('ur', scope, p);
+    const rows = (await this.dataSource.query(
+      `SELECT DISTINCT p.${this.col('name')} AS name, 0 AS direct
        FROM ${this.table('userRole')} ur
        JOIN ${this.table('rolePermission')} rp ON rp.${this.col('roleId')} = ur.${this.col(
          'roleId',
@@ -587,23 +603,19 @@ export class TypeOrmAuthzStore {
        JOIN ${this.table('permissions')} p ON p.${this.col('id')} = rp.${this.col('permissionId')}
        WHERE ur.${this.col('userType')} = ${rUserType} AND ur.${this.col(
          'userId',
-       )} = ${rUserId}${rFilter}`,
-      [type, id, ...this.tenantParams(scope)],
-    )) as Array<{ name: string }>;
-
-    // Direct grants (not tenant-scoped).
-    const pd = this.params();
-    const directRows = (await this.dataSource.query(
-      `SELECT DISTINCT p.${this.col('name')} AS name
+       )} = ${rUserId}${rFilter}
+       UNION ALL
+       SELECT DISTINCT p.${this.col('name')} AS name, 1 AS direct
        FROM ${this.table('userPermission')} up
        JOIN ${this.table('permissions')} p ON p.${this.col('id')} = up.${this.col('permissionId')}
-       WHERE up.${this.col('userType')} = ${pd.next()} AND up.${this.col('userId')} = ${pd.next()}`,
-      [type, id],
-    )) as Array<{ name: string }>;
+       WHERE up.${this.col('userType')} = ${p.next()} AND up.${this.col('userId')} = ${p.next()}`,
+      [type, id, ...this.tenantParams(scope), type, id],
+    )) as Array<{ name: string; direct: number | string }>;
 
+    // UNION ALL promises no order: keep role-derived names first, as before.
     const out = new Set<string>();
-    for (const row of roleRows) out.add(row.name);
-    for (const row of directRows) out.add(row.name);
+    for (const row of rows) if (Number(row.direct) === 0) out.add(row.name);
+    for (const row of rows) out.add(row.name);
     return [...out];
   }
 

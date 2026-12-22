@@ -157,6 +157,19 @@ back to the context.
 
 To run the store inside your own transaction, use `store.withDb(tx)`.
 
+## Caching across requests
+
+Each request reads a user's roles and permissions from the store once. `cache` reuses them across
+requests, per user and tenant. It is off by default:
+
+```ts
+AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } });
+```
+
+A change made through a store on the same connection applies to the next request. Any other change
+(another instance, raw SQL, a transaction you commit later) applies at most `ttlMs` after the entry
+was read, or at once when you inject `AuthzGrantsCache` and call `forget(user)` or `clear()`.
+
 ## Schema
 
 The five tables are plain Drizzle `pgTable`s built by `createAuthzTables`. Re-export them from

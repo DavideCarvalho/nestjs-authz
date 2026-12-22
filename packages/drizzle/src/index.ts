@@ -18,6 +18,7 @@ export type {
   UserRoleAssignment,
 } from './drizzle-authz.store.js';
 export { DrizzleAuthzStore } from './drizzle-authz.store.js';
+export { type AuthzCacheOptions, AuthzGrantsCache } from './grants-cache.js';
 export type { AuthzTables } from './schema.js';
 export {
   authzSchemaDdl,

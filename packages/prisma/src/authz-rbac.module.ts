@@ -17,6 +17,7 @@ import {
   type Type,
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import { type AuthzCacheOptions, AuthzGrantsCache } from './grants-cache.js';
 import { PrismaAuthzStore } from './prisma-authz.store.js';
 import { type PrismaAuthzClientLike } from './prisma-client.js';
 import {
@@ -87,6 +88,12 @@ export interface AuthzRbacModuleOptions {
    * tenant id, `null` for the global scope, or `undefined` to fall back to the context.
    */
   tenant?: TenantResolver;
+  /**
+   * Reuse a user's roles and permissions across requests. Off by default: every request reads the
+   * store once per user. Changes made through a store on the same connection apply at once; any
+   * other change (another process, raw SQL) after at most `ttlMs`. See {@link AuthzGrantsCache}.
+   */
+  cache?: AuthzCacheOptions;
 }
 
 export interface AuthzRbacModuleAsyncOptions {
@@ -133,6 +140,7 @@ class RbacPermissionProvider implements PermissionProvider {
 
   constructor(
     @Inject(AUTHZ_RBAC_OPTIONS) private readonly options: AuthzRbacModuleOptions,
+    @Inject(AuthzGrantsCache) private readonly cache: AuthzGrantsCache,
     @Optional() @Inject(CONTEXT_ACCESSOR) private readonly context?: TenantContextAccessor,
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {
@@ -161,7 +169,11 @@ class RbacPermissionProvider implements PermissionProvider {
   /** The permissions `tenancy.roles` grants through the caller's role in the tenant. */
   private async tenantRolePermissions(roles: string[]): Promise<string[]> {
     if (roles.length === 0) return [];
-    return Object.values(await this.store.getRolePermissions(roles)).flat();
+    return [
+      ...(await this.cache.ofRoles(roles, async () =>
+        Object.values(await this.store.getRolePermissions(roles)).flat(),
+      )),
+    ];
   }
 
   // The core `PermissionProvider` interface passes an optional `resource` (3rd
@@ -187,7 +199,11 @@ class RbacPermissionProvider implements PermissionProvider {
     const ref = map(user);
     if (ref === undefined) return undefined;
     const tenant = this.tenant(user, ref);
-    const own = await acrossScopes(tenant, (scope) => this.store.getPermissionsForUser(ref, scope));
+    const own = await acrossScopes(tenant, (scope) =>
+      this.cache.read('permissions', ref, scope, () =>
+        this.store.getPermissionsForUser(ref, scope),
+      ),
+    );
     if (tenant.roles.length === 0) return own;
     return [...new Set([...own, ...(await this.tenantRolePermissions(tenant.roles))])];
   }
@@ -206,6 +222,7 @@ class RbacRoleProvider implements RoleProvider {
 
   constructor(
     @Inject(AUTHZ_RBAC_OPTIONS) private readonly options: AuthzRbacModuleOptions,
+    @Inject(AuthzGrantsCache) private readonly cache: AuthzGrantsCache,
     @Optional() @Inject(CONTEXT_ACCESSOR) private readonly context?: TenantContextAccessor,
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {
@@ -236,7 +253,9 @@ class RbacRoleProvider implements RoleProvider {
     const ref = map(user);
     if (ref === undefined) return undefined;
     const tenant = this.tenant(user, ref);
-    const own = await acrossScopes(tenant, (scope) => this.store.getRolesForUser(ref, scope));
+    const own = await acrossScopes(tenant, (scope) =>
+      this.cache.read('roles', ref, scope, () => this.store.getRolesForUser(ref, scope)),
+    );
     return tenant.roles.length === 0 ? own : [...new Set([...own, ...tenant.roles])];
   }
 
@@ -311,7 +330,7 @@ export class AuthzRbacModule {
         { provide: AUTHZ_RBAC_STORE, useFactory: () => resolveStore(options) },
         ...AuthzRbacModule.commonProviders(),
       ],
-      exports: [AUTHZ_RBAC_STORE, PERMISSION_PROVIDER, ROLE_PROVIDER],
+      exports: [AUTHZ_RBAC_STORE, AuthzGrantsCache, PERMISSION_PROVIDER, ROLE_PROVIDER],
     };
   }
 
@@ -333,12 +352,18 @@ export class AuthzRbacModule {
         },
         ...AuthzRbacModule.commonProviders(),
       ],
-      exports: [AUTHZ_RBAC_STORE, PERMISSION_PROVIDER, ROLE_PROVIDER],
+      exports: [AUTHZ_RBAC_STORE, AuthzGrantsCache, PERMISSION_PROVIDER, ROLE_PROVIDER],
     };
   }
 
   private static commonProviders(): Provider[] {
     return [
+      {
+        provide: AuthzGrantsCache,
+        useFactory: (options: AuthzRbacModuleOptions, store: PrismaAuthzStore) =>
+          new AuthzGrantsCache(options.cache, store.grantsSource?.() ?? store),
+        inject: [AUTHZ_RBAC_OPTIONS, AUTHZ_RBAC_STORE],
+      },
       RbacPermissionProvider,
       { provide: PERMISSION_PROVIDER, useExisting: RbacPermissionProvider },
       RbacRoleProvider,

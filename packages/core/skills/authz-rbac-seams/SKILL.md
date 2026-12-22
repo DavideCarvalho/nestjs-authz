@@ -137,6 +137,15 @@ mid-request applies from the next request. When the set misses, the Gate still c
 when `getPermissions` already lists everything `hasPermission` can grant, so a miss is
 answered without another lookup; the ORM adapters' providers do.
 
+Entries are kept per tenant, so `Context.withTenant()` / `runInTenantScope()` inside a request
+fetch again. A custom provider whose answer depends on anything else besides the user names it
+with the optional `cacheScope(user): string`.
+
+The ORM adapters can also reuse store reads across requests, off by default:
+`AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } })`. Changes through a store on the same
+connection apply to the next request; any other change (another instance, raw SQL, a transaction
+committed later) after at most `ttlMs`, or at once after `AuthzGrantsCache.forget(user)` / `.clear()`.
+
 ### Zero-table role checks (no provider)
 
 `gate.hasRole` / `@Roles` work with **no** RBAC tables: the `defaultRoleResolver` reads

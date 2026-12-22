@@ -90,6 +90,10 @@ its own). A plain object without `type` (`{ id: 1 }`) is keyed by identity, so t
 share an id never share permissions or roles.
 </Callout>
 
+A request that switches tenant (`Context.withTenant()`, `runInTenantScope()`) fetches again: entries
+are kept per tenant. When your own provider's answer depends on anything else besides the user,
+name it with the optional `cacheScope(user)`.
+
 You rarely register the seams by hand; an adapter provides both:
 
 ```ts
@@ -321,6 +325,37 @@ roles absent), `deleteRole(role)` removes a role with its links and assignments,
 `listRoleAssignments({ tenantId?, role?, user?, source? })` lists raw
 `{ userType, userId, role, source, tenantId }` rows (`tenantId: null` = global only, a string =
 that tenant's scoped rows only), and `removeUser(user)` drops all of a user's assignments.
+
+### Caching across requests
+
+By default every request reads the store once per user. To reuse those reads across requests, turn on
+`cache` in any of the four adapters:
+
+```ts
+AuthzRbacModule.forRoot({
+  store,
+  cache: { ttlMs: 5_000, maxEntries: 10_000 }, // maxEntries is optional
+});
+```
+
+It keeps the roles and permissions read from the store, per user **and tenant**. Policies,
+`superAdmin`, `resolveRoles` and the decision provider still run on every check.
+
+How long can a revoked grant survive?
+
+| The change was made | It applies |
+|---------------------|------------|
+| Through any store built on the same connection, in this process | to the next request |
+| By another instance, raw SQL, or a transaction you commit later | at most `ttlMs` after the entry was read, or right after you clear it |
+
+A request that already read its grants keeps them until it ends, with or without `cache`. Run several
+instances? Then `ttlMs` is the bound: pick a value you can accept for a revocation. To apply a change
+at once, inject `AuthzGrantsCache` from the adapter and call `forget(user)` or `clear()`:
+
+```ts
+await db.transaction((tx) => store.withDb(tx).removeRole(user, 'editor'));
+grantsCache.forget(user); // the commit came after the store's own invalidation
+```
 
 ### Tenant-scoped permissions
 

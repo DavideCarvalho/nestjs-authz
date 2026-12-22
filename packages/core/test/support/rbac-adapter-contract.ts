@@ -65,6 +65,10 @@ export const context = {
   request: <T>(tenantId: string | undefined, fn: () => T, caller: Store = {}): T =>
     als.run(tenantId === undefined ? { ...caller } : { ...caller, tenantId }, fn),
   withTenant: <T>(tenantId: string, fn: () => T): T => als.run({ ...als.getStore(), tenantId }, fn),
+  /** Rewrites the store in place, as `Context.setTenant` does. */
+  setTenant: (tenantId: string): void => {
+    Object.assign(als.getStore() ?? {}, { tenantId });
+  },
 };
 
 /** Boot the official module, the core and the adapter's module. */
@@ -114,6 +118,18 @@ export function tenantSwitchContract(open: () => Promise<AdapterFixture>): void 
         expect(await user.hasRole('editor')).toBe(false);
       });
       expect(await user.allows('posts.publish')).toBe(true);
+    });
+  });
+
+  it('nor does Context.setTenant, which rewrites the same store', async () => {
+    await boot();
+    await context.request('acme', async () => {
+      const user = gate.forUser(alice);
+      expect(await user.allows('posts.publish')).toBe(true);
+      expect(await user.hasRole('editor')).toBe(true);
+      context.setTenant('globex');
+      expect(await user.allows('posts.publish')).toBe(false);
+      expect(await user.hasRole('editor')).toBe(false);
     });
   });
 

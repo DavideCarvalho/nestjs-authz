@@ -1,5 +1,13 @@
 # @dudousxd/nestjs-authz-prisma
 
+## 1.0.2
+
+### Patch Changes
+
+- [#131](https://github.com/DavideCarvalho/nestjs-authz/pull/131) [`b82169b`](https://github.com/DavideCarvalho/nestjs-authz/commit/b82169bdabed3dd4a2416a032c1e79e4a8e4f76d) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - `AuthzRbacModule` takes an opt-in `cache: { ttlMs, maxEntries? }` that reuses a user's roles and permissions across requests, per user and tenant. A change made through a store on the same connection applies to the next request; any other change after at most `ttlMs`, or at once with `AuthzGrantsCache.forget(user)` / `.clear()`. Off by default.
+
+- [#131](https://github.com/DavideCarvalho/nestjs-authz/pull/131) [`b82169b`](https://github.com/DavideCarvalho/nestjs-authz/commit/b82169bdabed3dd4a2416a032c1e79e4a8e4f76d) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Fix a cross-tenant leak in the per-request memo. A request that checked an ability in one tenant and then switched (`Context.withTenant()`, `Context.setTenant()`, `runInTenantScope()`, or a `tenant` resolver that changes its answer) got the first tenant's permissions and roles for the rest of the request. Memoized reads are now kept per tenant scope. Custom providers can name anything else their answer depends on with the optional `cacheScope(user)`.
+
 ## 1.0.0
 
 ### Major Changes

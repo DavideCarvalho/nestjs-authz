@@ -350,11 +350,18 @@ How long can a revoked grant survive?
 
 A request that already read its grants keeps them until it ends, with or without `cache`. Run several
 instances? Then `ttlMs` is the bound: pick a value you can accept for a revocation. To apply a change
-at once, inject `AuthzGrantsCache` from the adapter and call `forget(user)` or `clear()`:
+at once, inject `AuthzGrantsCache` from the adapter:
+
+```ts
+grantsCache.forget(user); // that user's roles or permissions changed
+grantsCache.clear();      // what a role grants changed: it concerns everyone who holds it
+```
+
+With Drizzle, a store bound to your transaction invalidates before the commit, so do it again after:
 
 ```ts
 await db.transaction((tx) => store.withDb(tx).removeRole(user, 'editor'));
-grantsCache.forget(user); // the commit came after the store's own invalidation
+grantsCache.forget(user);
 ```
 
 ### Tenant-scoped permissions

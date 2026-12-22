@@ -149,7 +149,11 @@ export class AuthzGrantsCache {
     return entry.value;
   }
 
-  /** Forget one user's roles and permissions, in every tenant. */
+  /**
+   * Forget one user's roles and permissions, in every tenant: after changing what THAT user holds.
+   * After changing what a role grants, call {@link clear}: it concerns every holder, and the
+   * permissions of roles mapped by `tenancy.roles` are kept per role.
+   */
   forget(user: UserRef): void {
     const prefix = userPrefix(user);
     for (const key of this.entries.keys()) if (key.startsWith(prefix)) this.entries.delete(key);

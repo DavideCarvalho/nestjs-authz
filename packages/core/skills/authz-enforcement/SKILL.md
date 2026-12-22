@@ -72,12 +72,15 @@ when that package is installed and its scope is active for the call (its answer 
 so an anonymous call there is a guest), else nestjs-context's user ref
 (hydrated once per request by `resolveUser`), else a guest.
 
-Inside a nestjs-context request, every check shares one `resolveUser`, one permission fetch
-and one role fetch per user for the whole request — the official guard's `RolePolicy` /
+Inside a nestjs-context request, every check shares one `resolveUser` and, per user and tenant
+scope, one permission fetch and one role fetch — the official guard's `RolePolicy` /
 `PermissionPolicy` and the handler's `Gate` calls alike (keyed by the row the user names —
 its class or `type` plus `id`; a plain object without `type` is keyed by identity, so two
-users that only share an `id` never share an entry). `allowsMany` shares one fetch per
-batch even without nestjs-context, and asks a `DECISION_PROVIDER`'s `decideMany` once.
+users that only share an `id` never share an entry). Switching tenant mid-request
+(`Context.withTenant()`, `Context.setTenant()`, `runInTenantScope()`, or a changing `tenant`
+resolver) fetches again; a custom provider names anything else its answer depends on with
+`cacheScope(user)`. `allowsMany` shares one fetch per batch even without nestjs-context, and
+asks a `DECISION_PROVIDER`'s `decideMany` once.
 
 ## Common mistakes
 

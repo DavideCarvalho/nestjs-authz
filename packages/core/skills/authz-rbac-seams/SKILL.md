@@ -128,14 +128,25 @@ The core runs segment-based wildcard matching against `getPermissions`: a grante
 exact-match contract for providers that do not list grants.
 
 Within one request (nestjs-context) the Gate fetches `getPermissions` and
-`RoleProvider.getRoles` once per user and reuses them for every check (keyed by the
-row the user names — its class or `type` plus `id`, so ORMs without an identity map
-share entries; a plain object without `type` is keyed by identity, so two users that
-only share an `id` never share an entry); a grant made
+`RoleProvider.getRoles` once per user and tenant scope and reuses them for every check in that
+scope (keyed by the row the user names — its class or `type` plus `id`, so ORMs without an
+identity map share entries; a plain object without `type` is keyed by identity, so two users
+that only share an `id` never share an entry); a grant made
 mid-request applies from the next request. When the set misses, the Gate still calls
 `hasPermission` (it may grant on the resource). Set `readonly exhaustivePermissions = true`
 when `getPermissions` already lists everything `hasPermission` can grant, so a miss is
 answered without another lookup; the ORM adapters' providers do.
+
+Entries are kept per tenant, so `Context.withTenant()` / `Context.setTenant()` /
+`runInTenantScope()` inside a request, or a `tenant` resolver that changes its answer, fetch
+again. A custom provider whose answer depends on anything else besides the user names it with
+the optional `cacheScope(user): string`.
+
+The ORM adapters can also reuse store reads across requests, off by default:
+`AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } })`. Changes through a store on the same
+connection apply to the next request; any other change (another instance, raw SQL, a transaction
+committed later) after at most `ttlMs`, or at once after `AuthzGrantsCache.forget(user)` (that
+user's grants changed) / `.clear()` (what a role grants changed).
 
 ### Zero-table role checks (no provider)
 

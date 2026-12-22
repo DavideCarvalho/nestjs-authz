@@ -10,6 +10,7 @@ export {
   AuthzRbacModule,
   defaultUserRefMapper,
 } from './authz-rbac.module.js';
+export { type AuthzCacheOptions, AuthzGrantsCache } from './grants-cache.js';
 export type {
   RoleAssignment,
   RoleAssignmentFilter,

@@ -11,6 +11,7 @@ import {
   type UserRef,
   type UserRoleAssignment,
 } from '@dudousxd/nestjs-authz/store-kit';
+import { changesGrants } from './grants-cache.js';
 import {
   PRISMA_AUTHZ_STORE_OPTIONS,
   PRISMA_CLIENT,
@@ -126,6 +127,11 @@ export class PrismaAuthzStore {
     return value === undefined || value === null || value === GLOBAL_TENANT ? null : value;
   }
 
+  /** @internal What the caches over this store listen on: shared by every store on this connection. */
+  grantsSource(): object {
+    return this.client;
+  }
+
   /**
    * No-op: Prisma is schema-first / consumer-managed. Declare the RBAC models in your
    * `schema.prisma` (see {@link PrismaAuthzClientLike}) and apply them with
@@ -184,6 +190,7 @@ export class PrismaAuthzStore {
   // --- role ↔ permission ---
 
   /** Grant a permission to a role (creating both by name if needed). Idempotent. */
+  @changesGrants('everyone')
   async givePermissionToRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.createRole(roleName);
     const permissionId = await this.createPermission(permissionName);
@@ -195,6 +202,7 @@ export class PrismaAuthzStore {
   }
 
   /** Revoke a permission from a role. No-op if either is absent or not linked. */
+  @changesGrants('everyone')
   async revokePermissionFromRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.findRoleId(roleName);
     const permissionId = await this.findPermissionId(permissionName);
@@ -215,6 +223,7 @@ export class PrismaAuthzStore {
    * sources). Returns whether the role existed. The permissions themselves are kept. Atomic when
    * the client has `$transaction`.
    */
+  @changesGrants('everyone')
   async deleteRole(roleName: string): Promise<boolean> {
     return this.inTransaction(async (client) => {
       const role = await client.role.findFirst({ where: { name: roleName } });
@@ -234,6 +243,7 @@ export class PrismaAuthzStore {
    * re-insert of the links is atomic when the client has `$transaction`. An empty list leaves
    * the role with no permissions.
    */
+  @changesGrants('everyone')
   async syncRolePermissions(roleName: string, permissionNames: readonly string[]): Promise<void> {
     const roleId = await this.createRole(roleName);
     const permissionIds: string[] = [];
@@ -284,6 +294,7 @@ export class PrismaAuthzStore {
    * Assign a role to a user (creating the role by name if needed). Idempotent. `{ source }`
    * (default `'manual'`) needs `roleSources: true`.
    */
+  @changesGrants('user')
   async assignRole(user: UserRef, roleName: string, opts?: RoleSourceOptions): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const source = this.sourceField(opts?.source);
@@ -304,6 +315,7 @@ export class PrismaAuthzStore {
    * `tenantScoped`, `{ tenantId }` removes the assignment in that tenant and omitting it removes
    * the global one.
    */
+  @changesGrants('user')
   async removeRole(user: UserRef, roleName: string, opts?: RoleSourceOptions): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const source = opts?.source === undefined ? {} : this.sourceField(opts.source);
@@ -330,6 +342,7 @@ export class PrismaAuthzStore {
    * one (implicit manual) source, so this replaces ALL of the user's roles. With `tenantScoped` it
    * replaces the assignments of one tenant (`{ tenantId }`), or the global ones when omitted.
    */
+  @changesGrants('user')
   async setUserRoles(
     user: UserRef,
     roleNames: readonly string[],
@@ -436,6 +449,7 @@ export class PrismaAuthzStore {
    * Delete every role assignment of the user (all sources) — e.g. when the account is deleted.
    * Roles and permissions are kept. (This adapter has no direct user permissions.)
    */
+  @changesGrants('user')
   async removeUser(user: UserRef): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     await this.client.userRole.deleteMany({ where: { userType: type, userId: id } });

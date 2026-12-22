@@ -12,6 +12,7 @@ import {
   type RoleProvider,
   type RoleResolver,
 } from './role-provider.js';
+import { currentTenantScopeOverride } from './tenant-override.js';
 import {
   AUTHZ_MODULE_OPTIONS,
   CONTEXT_ACCESSOR,
@@ -215,9 +216,26 @@ export class AuthzRbac implements OnModuleInit {
     if (!store) return undefined;
     const existing = store[REQUEST_PERMISSION_CACHE];
     if (existing instanceof PermissionCache) return existing;
-    const cache = new PermissionCache();
+    const cache = new PermissionCache(() => this.ambientTenant());
     store[REQUEST_PERMISSION_CACHE] = cache;
     return cache;
+  }
+
+  /**
+   * Names the tenant of the current call: the one `runInTenantScope` forces, else the context's.
+   * The store (and the memo on it) outlives a tenant switch: `Context.withTenant()` runs in a
+   * copy of the store and `Context.setTenant()` rewrites it in place.
+   */
+  private ambientTenant(): string {
+    const forced = currentTenantScopeOverride()?.tenantId;
+    if (forced !== undefined) return JSON.stringify([forced]);
+    let tenantId: string | undefined;
+    try {
+      tenantId = this.contextAccessor()?.tenantId?.();
+    } catch {
+      tenantId = undefined;
+    }
+    return tenantId === undefined ? '' : JSON.stringify(tenantId);
   }
 
   /**

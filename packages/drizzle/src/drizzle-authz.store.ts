@@ -11,6 +11,8 @@ import {
   type UserRoleAssignment,
 } from '@dudousxd/nestjs-authz/store-kit';
 import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { unionAll } from 'drizzle-orm/pg-core';
+import { changesGrants } from './grants-cache.js';
 import { type AuthzTables, authzSchemaDdl, createAuthzTables, GLOBAL_TENANT } from './schema.js';
 import type {
   AuthzStoreOptions,
@@ -36,11 +38,13 @@ export type { RoleAssignment, RoleAssignmentFilter, UserAuthz, UserRoleAssignmen
 export class DrizzleAuthzStore {
   /** The Drizzle tables this store reads/writes (spread them into your drizzle-kit schema). */
   readonly tables: AuthzTables;
+  private source: object;
 
   constructor(
     private readonly db: DrizzlePgDatabase,
     opts: AuthzStoreOptions = {},
   ) {
+    this.source = db;
     const buildOpts: Parameters<typeof createAuthzTables>[0] = {};
     if (opts.tableNames !== undefined) buildOpts.tableNames = opts.tableNames;
     if (opts.schema !== undefined) buildOpts.schema = opts.schema;
@@ -49,7 +53,14 @@ export class DrizzleAuthzStore {
 
   /** A store bound to another database/transaction, sharing this store's tables. */
   withDb(db: DrizzlePgDatabase): DrizzleAuthzStore {
-    return new DrizzleAuthzStore(db, { tables: this.tables });
+    const store = new DrizzleAuthzStore(db, { tables: this.tables });
+    store.source = this.source;
+    return store;
+  }
+
+  /** @internal What the caches over this store listen on: shared by every store on this connection. */
+  grantsSource(): object {
+    return this.source;
   }
 
   /**
@@ -144,6 +155,7 @@ export class DrizzleAuthzStore {
   // --- role ↔ permission ---
 
   /** Grant a permission to a role (creating both by name if needed). Idempotent. */
+  @changesGrants('everyone')
   async givePermissionToRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.createRole(roleName);
     const permissionId = await this.createPermission(permissionName);
@@ -154,6 +166,7 @@ export class DrizzleAuthzStore {
   }
 
   /** Revoke a permission from a role. No-op if either is absent or not linked. */
+  @changesGrants('everyone')
   async revokePermissionFromRole(roleName: string, permissionName: string): Promise<void> {
     const roleId = await this.findRoleId(roleName);
     const permissionId = await this.findPermissionId(permissionName);
@@ -169,6 +182,7 @@ export class DrizzleAuthzStore {
    * tenants, all sources), in one transaction. Returns whether the role existed. The permissions
    * themselves are kept (other roles or direct grants may use them).
    */
+  @changesGrants('everyone')
   async deleteRole(roleName: string): Promise<boolean> {
     const { roles, rolePermission, userRole } = this.tables;
     return this.db.transaction(async (tx) => {
@@ -189,6 +203,7 @@ export class DrizzleAuthzStore {
    * caller's, when the store was built with `tx`). An empty list leaves the role with no
    * permissions.
    */
+  @changesGrants('everyone')
   async syncRolePermissions(roleName: string, permissionNames: readonly string[]): Promise<void> {
     const { rolePermission } = this.tables;
     await this.db.transaction(async (tx) => {
@@ -245,6 +260,7 @@ export class DrizzleAuthzStore {
    * tenant. Omitting it makes a GLOBAL assignment that applies in every tenant (and in an
    * unscoped check). The same `(user, role)` can be assigned in multiple tenants independently.
    */
+  @changesGrants('user')
   async assignRole(user: UserRef, roleName: string, scope?: RoleAssignmentScope): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const roleId = await this.createRole(roleName);
@@ -267,6 +283,7 @@ export class DrizzleAuthzStore {
    * both manually and via SSO survives an SSO sync that drops it. Roles are created by name when
    * missing. Runs in a transaction (or inside the caller's, when the store was built with `tx`).
    */
+  @changesGrants('user')
   async setUserRoles(
     user: UserRef,
     roleNames: readonly string[],
@@ -305,6 +322,7 @@ export class DrizzleAuthzStore {
    * only the assignment in THAT tenant is removed; omitting it removes the GLOBAL assignment.
    * With `{ source }` only that source's assignment goes; without it, every source's.
    */
+  @changesGrants('user')
   async removeRole(user: UserRef, roleName: string, scope?: RoleAssignmentScope): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const roleId = await this.findRoleId(roleName);
@@ -327,6 +345,7 @@ export class DrizzleAuthzStore {
    * Delete every role assignment (all tenants, all sources) and every DIRECT permission of the
    * user — e.g. when the account is deleted. One transaction. Roles and permissions are kept.
    */
+  @changesGrants('user')
   async removeUser(user: UserRef): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const { userRole, userPermission } = this.tables;
@@ -341,6 +360,7 @@ export class DrizzleAuthzStore {
   // --- user ↔ permission (DIRECT grant, no role) ---
 
   /** Grant a permission DIRECTLY to a user (spatie's `$user->givePermissionTo`). Idempotent. */
+  @changesGrants('user')
   async giveUserPermission(user: UserRef, permissionName: string): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const permissionId = await this.createPermission(permissionName);
@@ -354,6 +374,7 @@ export class DrizzleAuthzStore {
    * Revoke a DIRECT user permission. No-op if absent. Only the direct grant is removed — a
    * permission the user ALSO has via a role survives.
    */
+  @changesGrants('user')
   async revokeUserPermission(user: UserRef, permissionName: string): Promise<void> {
     const { type, id } = normalizeUserRef(user);
     const permissionId = await this.findPermissionId(permissionName);
@@ -481,20 +502,22 @@ export class DrizzleAuthzStore {
   async getPermissionsForUser(user: UserRef, scope?: TenantScope): Promise<string[]> {
     const { type, id } = normalizeUserRef(user);
     const { permissions, rolePermission, userRole, userPermission } = this.tables;
-    const [viaRoles, direct] = await Promise.all([
+    // One statement; `direct` keeps role-derived names first, since UNION ALL promises no order.
+    const rows = await unionAll(
       this.db
-        .selectDistinct({ name: permissions.name })
+        .selectDistinct({ name: permissions.name, direct: sql<number>`0`.as('direct') })
         .from(userRole)
         .innerJoin(rolePermission, eq(rolePermission.roleId, userRole.roleId))
         .innerJoin(permissions, eq(permissions.id, rolePermission.permissionId))
         .where(this.userRoleWhere(type, id, scope)),
       this.db
-        .selectDistinct({ name: permissions.name })
+        .selectDistinct({ name: permissions.name, direct: sql<number>`1`.as('direct') })
         .from(userPermission)
         .innerJoin(permissions, eq(permissions.id, userPermission.permissionId))
         .where(and(eq(userPermission.userType, type), eq(userPermission.userId, id))),
-    ]);
-    return [...new Set([...viaRoles, ...direct].map((row) => row.name))];
+    );
+    const viaRoles = rows.filter((row) => Number(row.direct) === 0);
+    return [...new Set([...viaRoles, ...rows].map((row) => row.name))];
   }
 
   /** A user's roles + effective permissions in one shot (tenant-aware). */

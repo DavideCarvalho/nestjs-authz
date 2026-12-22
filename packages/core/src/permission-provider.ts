@@ -55,4 +55,12 @@ export interface PermissionProvider {
    * resource); the Gate then still calls `hasPermission` for those checks.
    */
   readonly exhaustivePermissions?: boolean;
+  /**
+   * Optional: names everything besides `user` that {@link getPermissions} depends on right now,
+   * typically the tenant the lookup runs in. The per-request memo reuses a fetched set only
+   * while this value stays the same, so a request that switches tenant never sees the previous
+   * tenant's grants. The ambient tenant id (nestjs-context, `runInTenantScope`) is always part of
+   * the memo key; implement this when the provider derives its scope any other way.
+   */
+  cacheScope?(user: User): string;
 }

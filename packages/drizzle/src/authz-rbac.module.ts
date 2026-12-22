@@ -27,6 +27,7 @@ import {
   rbacTenant,
   type TenantContextAccessor,
   type TenantResolver,
+  tenantCacheScope,
 } from './tenancy.js';
 import type { AuthzStoreOptions } from './types.js';
 
@@ -180,6 +181,13 @@ class RbacPermissionProvider implements PermissionProvider {
     );
   }
 
+  /** What a lookup depends on besides the user: the tenant scopes and mapped tenant roles. */
+  cacheScope(user: unknown): string {
+    const map = this.options.userRefFrom ?? defaultUserRefMapper;
+    const ref = map(user);
+    return ref === undefined ? '' : tenantCacheScope(this.tenant(user, ref));
+  }
+
   /** The permissions `tenancy.roles` grants through the caller's role in the tenant. */
   private async tenantRolePermissions(roles: string[]): Promise<string[]> {
     if (roles.length === 0) return [];
@@ -243,13 +251,8 @@ class RbacRoleProvider implements RoleProvider {
     @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
 
-  async getRoles(user: unknown): Promise<string[] | undefined> {
-    const map = this.options.userRefFrom ?? defaultUserRefMapper;
-    const ref = map(user);
-    if (ref === undefined) return undefined;
-    // Scope roles by the current tenant: a tenant-scoped role only counts within its
-    // tenant; global roles always count. `tenancy.roles` adds the caller's tenant roles.
-    const tenant = rbacTenant(
+  private tenant(user: unknown, ref: UserRef): RbacTenant {
+    return rbacTenant(
       this.options,
       user,
       ref,
@@ -258,6 +261,22 @@ class RbacRoleProvider implements RoleProvider {
       this.contextCache,
       true,
     );
+  }
+
+  /** What a lookup depends on besides the user: the tenant scopes and mapped tenant roles. */
+  cacheScope(user: unknown): string {
+    const map = this.options.userRefFrom ?? defaultUserRefMapper;
+    const ref = map(user);
+    return ref === undefined ? '' : tenantCacheScope(this.tenant(user, ref));
+  }
+
+  async getRoles(user: unknown): Promise<string[] | undefined> {
+    const map = this.options.userRefFrom ?? defaultUserRefMapper;
+    const ref = map(user);
+    if (ref === undefined) return undefined;
+    // Scope roles by the current tenant: a tenant-scoped role only counts within its
+    // tenant; global roles always count. `tenancy.roles` adds the caller's tenant roles.
+    const tenant = this.tenant(user, ref);
     const own = await acrossScopes(tenant, (scope) =>
       this.options.store.getRolesForUser(ref, scope),
     );
@@ -282,15 +301,7 @@ class RbacRoleProvider implements RoleProvider {
     const map = this.options.userRefFrom ?? defaultUserRefMapper;
     const ref = map(user);
     if (ref === undefined) return undefined;
-    const tenant = rbacTenant(
-      this.options,
-      user,
-      ref,
-      this.context,
-      this.moduleRef,
-      this.contextCache,
-      true,
-    );
+    const tenant = this.tenant(user, ref);
     const [own, permissions] = await Promise.all([
       acrossScopes(tenant, (scope) => this.options.store.getRolesForUser(ref, scope)),
       acrossScopes(tenant, (scope) => this.options.store.getPermissionsForUser(ref, scope)),

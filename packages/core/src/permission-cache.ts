@@ -3,6 +3,9 @@ import type { PermissionProvider } from './permission-provider.js';
 import type { RoleProvider } from './role-provider.js';
 import type { User } from './types.js';
 
+/** Memoized reads by tenant scope, then by user. */
+type Scoped<T> = Map<string, Map<unknown, Promise<T>>>;
+
 /** A distinct number per user class, so two classes that share a name never share a key. */
 const classIds = new WeakMap<object, number>();
 let nextClassId = 0;
@@ -49,16 +52,40 @@ function rowKey(user: object): string | undefined {
  * compiled once per entry, so each check is a hash lookup plus a scan of the
  * wildcard grants only.
  *
+ * What was read in one tenant never answers a check in another: entries are also
+ * partitioned by the ambient tenant (`scopeOf`) and by the provider's own
+ * `cacheScope(user)`, because a request can switch tenant half-way
+ * (`Context.withTenant()`, `runInTenantScope()`).
+ *
  * A grant or revocation made while the scope is alive is seen by the next scope
  * (the next request), not by later checks in the same one.
  */
 export class PermissionCache {
   // `Map` (not WeakMap) because a batch/request cache is short-lived and keys are
-  // strings or primitive ids as often as objects.
-  private readonly byUser = new Map<unknown, Promise<CompiledPermissions | undefined>>();
-  private readonly rolesByUser = new Map<unknown, Promise<string[] | undefined>>();
+  // strings or primitive ids as often as objects. Outer key: the tenant scope.
+  private readonly byUser: Scoped<CompiledPermissions | undefined> = new Map();
+  private readonly rolesByUser: Scoped<string[] | undefined> = new Map();
   // One token object per row key, so a string row key can never equal a bare-id user.
   private readonly rowTokens = new Map<string, object>();
+
+  /** `scopeOf` names the ambient tenant scope of the current call. */
+  constructor(private readonly scopeOf?: () => string) {}
+
+  /** The entries of the tenant scope the current call runs in. */
+  private scoped<T>(
+    all: Scoped<T>,
+    provider: PermissionProvider | RoleProvider,
+    user: User,
+  ): Map<unknown, Promise<T>> {
+    const own = provider.cacheScope?.(user) ?? '';
+    const scope = `${this.scopeOf?.() ?? ''}|${own}`;
+    let entries = all.get(scope);
+    if (!entries) {
+      entries = new Map();
+      all.set(scope, entries);
+    }
+    return entries;
+  }
 
   private userCacheKey(user: User): unknown {
     if (user === null || typeof user !== 'object') return user;
@@ -77,14 +104,15 @@ export class PermissionCache {
     user: User,
   ): Promise<CompiledPermissions | undefined> | undefined {
     if (typeof provider.getPermissions !== 'function') return undefined;
+    const entries = this.scoped(this.byUser, provider, user);
     const key = this.userCacheKey(user);
-    const cached = this.byUser.get(key);
+    const cached = entries.get(key);
     if (cached) return cached;
     const pending = Promise.resolve(provider.getPermissions(user)).then((granted) =>
       granted == null ? undefined : new CompiledPermissions(granted),
     );
-    this.byUser.set(key, pending);
-    pending.catch(() => this.byUser.delete(key));
+    entries.set(key, pending);
+    pending.catch(() => entries.delete(key));
     return pending;
   }
 
@@ -115,13 +143,14 @@ export class PermissionCache {
   }
 
   /** The user's roles from `provider`, memoized for the cache's lifetime. */
-  getRoles(provider: RoleProvider, user: User): Promise<string[] | undefined> {
+  async getRoles(provider: RoleProvider, user: User): Promise<string[] | undefined> {
+    const entries = this.scoped(this.rolesByUser, provider, user);
     const key = this.userCacheKey(user);
-    const cached = this.rolesByUser.get(key);
+    const cached = entries.get(key);
     if (cached) return cached;
     const pending = Promise.resolve(provider.getRoles(user));
-    this.rolesByUser.set(key, pending);
-    pending.catch(() => this.rolesByUser.delete(key));
+    entries.set(key, pending);
+    pending.catch(() => entries.delete(key));
     return pending;
   }
 }

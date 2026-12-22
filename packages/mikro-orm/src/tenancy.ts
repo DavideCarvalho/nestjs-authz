@@ -305,6 +305,14 @@ export async function acrossScopes<T>(
   return [...new Set(all.flat())];
 }
 
+/**
+ * Names what a lookup for `tenant` depends on besides the user: the core's per-request memo reuses
+ * a result only while this stays the same (a request can switch tenant).
+ */
+export function tenantCacheScope(tenant: RbacTenant): string {
+  return JSON.stringify([tenant.scopes.map((scope) => scope.tenantId ?? null), tenant.roles]);
+}
+
 /** True when `test` holds in any scope of `tenant`. */
 export async function inAnyScope(
   tenant: RbacTenant,

@@ -28,6 +28,7 @@ import {
   type TenantContextAccessor,
   type TenantContextCache,
   type TenantResolver,
+  tenantCacheScope,
 } from './tenancy.js';
 
 /** Injection token holding the {@link PrismaAuthzStore} the RBAC module manages. */
@@ -150,6 +151,13 @@ class RbacPermissionProvider implements PermissionProvider {
     );
   }
 
+  /** What a lookup depends on besides the user: the tenant scopes and mapped tenant roles. */
+  cacheScope(user: unknown): string {
+    const map = this.options.userRefFrom ?? defaultUserRefMapper;
+    const ref = map(user);
+    return ref === undefined ? '' : tenantCacheScope(this.tenant(user, ref));
+  }
+
   /** The permissions `tenancy.roles` grants through the caller's role in the tenant. */
   private async tenantRolePermissions(roles: string[]): Promise<string[]> {
     if (roles.length === 0) return [];
@@ -214,6 +222,13 @@ class RbacRoleProvider implements RoleProvider {
       this.contextCache,
       false,
     );
+  }
+
+  /** What a lookup depends on besides the user: the tenant scopes and mapped tenant roles. */
+  cacheScope(user: unknown): string {
+    const map = this.options.userRefFrom ?? defaultUserRefMapper;
+    const ref = map(user);
+    return ref === undefined ? '' : tenantCacheScope(this.tenant(user, ref));
   }
 
   async getRoles(user: unknown): Promise<string[] | undefined> {

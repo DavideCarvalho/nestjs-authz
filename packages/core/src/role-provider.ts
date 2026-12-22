@@ -17,6 +17,8 @@ import type { User } from './types.js';
  */
 export interface RoleProvider {
   getRoles(user: User): string[] | undefined | Promise<string[] | undefined>;
+  /** Optional: what else {@link getRoles} depends on, see `PermissionProvider.cacheScope`. */
+  cacheScope?(user: User): string;
   /**
    * Optional: where the user's roles and permissions come from, for the dev tools
    * (`authz_explain_check`). The RBAC adapters implement it; `undefined` for a user they

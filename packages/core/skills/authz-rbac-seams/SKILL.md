@@ -141,7 +141,7 @@ Entries are kept per tenant, so `Context.withTenant()` / `runInTenantScope()` in
 fetch again. A custom provider whose answer depends on anything else besides the user names it
 with the optional `cacheScope(user): string`.
 
-The ORM adapters can also reuse store reads across requests, off by default:
+The ORM adapters reuse store reads across requests for 5 seconds by default (`cache: false` turns it off):
 `AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } })`. Changes through a store on the same
 connection apply to the next request; any other change (another instance, raw SQL, a transaction
 committed later) after at most `ttlMs`, or at once after `AuthzGrantsCache.forget(user)` / `.clear()`.

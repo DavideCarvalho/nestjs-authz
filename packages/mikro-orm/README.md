@@ -284,8 +284,8 @@ With tenancy on and the default entities, every assignment is global, so only `r
 
 ## Caching across requests
 
-Each request reads a user's roles and permissions from the store once. `cache` reuses them across
-requests, per user and tenant. It is off by default:
+Roles and permissions read from the store are reused for 5 seconds, per user and tenant. Change the
+bound, or pass `cache: false` to read the store in every request:
 
 ```ts
 AuthzRbacModule.forRoot({ store, cache: { ttlMs: 5_000 } });

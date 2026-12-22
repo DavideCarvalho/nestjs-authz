@@ -1,8 +1,11 @@
-// The opt-in cross-request cache of the RBAC module. The same file ships in every store adapter,
+// The cross-request cache of the RBAC module. The same file ships in every store adapter,
 // like tenancy.ts, so an adapter never depends on a newer core.
 import { normalizeUserRef, type UserRef } from '@dudousxd/nestjs-authz/store-kit';
 
-/** The RBAC module's `cache` option. Off unless set. */
+/** The `ttlMs` used when the module gets no `cache` option. */
+export const DEFAULT_CACHE_TTL_MS = 5_000;
+
+/** The RBAC module's `cache` option. On by default; `cache: false` turns it off. */
 export interface AuthzCacheOptions {
   /**
    * How long a user's roles and permissions may be reused, in milliseconds, counted from the
@@ -69,7 +72,7 @@ function userPrefix(user: UserRef): string {
  *
  * Mutations through a store on the same connection drop the affected entries at once. After a write
  * this cannot see (raw SQL, another process, a transaction you commit later), call {@link clear} or
- * {@link forget}, or wait `ttlMs`. Inject it to do so; without the `cache` option it does nothing.
+ * {@link forget}, or wait `ttlMs`. Inject it to do so; with `cache: false` it does nothing.
  */
 export class AuthzGrantsCache {
   private readonly entries = new Map<string, Entry>();
@@ -79,10 +82,13 @@ export class AuthzGrantsCache {
   private readonly listener: Listener = (user) =>
     user === undefined ? this.clear() : this.forget(user);
 
-  constructor(options: AuthzCacheOptions | undefined, source: object) {
+  constructor(
+    options: AuthzCacheOptions | false = { ttlMs: DEFAULT_CACHE_TTL_MS },
+    source: object = {},
+  ) {
     this.source = source;
-    this.ttlMs = options?.ttlMs ?? 0;
-    this.maxEntries = options?.maxEntries ?? 10_000;
+    this.ttlMs = options ? options.ttlMs : 0;
+    this.maxEntries = options ? (options.maxEntries ?? 10_000) : 0;
     if (!options) return;
     if (!Number.isFinite(this.ttlMs) || this.ttlMs <= 0) {
       throw new Error(

@@ -328,8 +328,8 @@ that tenant's scoped rows only), and `removeUser(user)` drops all of a user's as
 
 ### Caching across requests
 
-By default every request reads the store once per user. To reuse those reads across requests, turn on
-`cache` in any of the four adapters:
+Store reads are reused across requests for 5 seconds by default. Change the bound, or pass
+`cache: false` to read the store in every request:
 
 ```ts
 AuthzRbacModule.forRoot({

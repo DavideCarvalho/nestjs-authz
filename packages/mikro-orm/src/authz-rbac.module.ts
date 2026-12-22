@@ -67,11 +67,11 @@ export interface AuthzRbacModuleOptions {
    */
   tenant?: TenantResolver;
   /**
-   * Reuse a user's roles and permissions across requests. Off by default: every request reads the
-   * store once per user. Changes made through a store on the same connection apply at once; any
+   * Reuse a user's roles and permissions across requests, 5 seconds by default. `false` reads the
+   * store in every request. Changes made through a store on the same connection apply at once; any
    * other change (another process, raw SQL) after at most `ttlMs`. See {@link AuthzGrantsCache}.
    */
-  cache?: AuthzCacheOptions;
+  cache?: AuthzCacheOptions | false;
 }
 
 export interface AuthzRbacModuleAsyncOptions {

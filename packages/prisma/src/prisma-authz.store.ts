@@ -460,7 +460,27 @@ export class PrismaAuthzStore {
   /** The role names a user holds, in a tenant scope (see {@link TenantScope}). */
   async getRolesForUser(user: UserRef, scope?: TenantScope): Promise<string[]> {
     const { type, id } = normalizeUserRef(user);
-    const assignments = await this.client.userRole.findMany({
+    const client = this.client;
+    if (typeof client.$queryRawUnsafe === 'function') {
+      try {
+        const values: string[] = [type, id];
+        let tenantSql = '';
+        if (this.options?.tenantScoped) {
+          values.push(GLOBAL_TENANT, scope?.tenantId ?? GLOBAL_TENANT);
+          tenantSql = ' AND ur."tenantId" IN ($3, $4)';
+        }
+        const rows = await client.$queryRawUnsafe<Array<{ name: string }>>(
+          `SELECT DISTINCT r."name" AS name FROM ${this.table('authz_user_role')} ur ` +
+            `JOIN ${this.table('authz_roles')} r ON r."id" = ur."roleId" ` +
+            `WHERE ur."userType" = $1 AND ur."userId" = $2${tenantSql}`,
+          ...values,
+        );
+        return rows.map((row) => row.name);
+      } catch {
+        // Custom `@@map` names or another dialect: the model delegates below still answer.
+      }
+    }
+    const assignments = await client.userRole.findMany({
       where: { userType: type, userId: id, ...this.tenantWhere(scope) },
     });
     if (assignments.length === 0) return [];

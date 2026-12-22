@@ -28,7 +28,7 @@ async function parent() {
   const variants = [
     ['baseline', baseline, ''],
     ['branch', branch, ''],
-    ['branch + cache', branch, '1'],
+    ['branch, no cache', branch, 'off'],
   ];
   const run = async (root, cache, mode, adapter) => {
     const { stdout } = await promisify(execFile)(process.execPath, [self], {
@@ -117,7 +117,7 @@ async function child() {
       lib.AuthzRbacModule.forRoot({
         store,
         autoCreateSchema: false,
-        ...(process.env.CACHE ? { cache: { ttlMs: 60_000 } } : {}),
+        ...(process.env.CACHE === 'off' ? { cache: false } : {}),
       }),
     ],
     providers: [{ provide: core.CONTEXT_ACCESSOR, useValue: accessor }],
@@ -296,6 +296,7 @@ async function openDb({ adapter, load, lib, fresh, onStatement }) {
     permission: delegate('authz_permissions'),
     rolePermission: delegate('authz_role_permission'),
     userRole: delegate('authz_user_role'),
+    $queryRawUnsafe: async (text, ...values) => (await pool.query(text, values)).rows,
     $queryRaw: async (strings, ...values) =>
       (
         await pool.query(

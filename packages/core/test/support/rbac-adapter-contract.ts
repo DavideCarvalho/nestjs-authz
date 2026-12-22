@@ -190,8 +190,19 @@ export function grantsCacheContract(
   const YES = { can: true, editor: true };
   const NO = { can: false, editor: false };
 
-  it('is off by default: each request reads the store, and sees any change', async () => {
+  it('is on by default, for 5 seconds', async () => {
     await boot({});
+    expect(await ask('acme')).toEqual(YES);
+    await fx.revokeBehindTheStore();
+    clock += 4_999;
+    expect(await ask('acme')).toEqual(YES);
+    expect(permissionReads).toHaveBeenCalledTimes(1);
+    clock += 1;
+    expect(await ask('acme')).toEqual(NO);
+  });
+
+  it('cache: false reads the store in each request, and sees any change', async () => {
+    await boot({ cache: false });
     expect(await ask('acme')).toEqual(YES);
     expect(await ask('acme')).toEqual(YES);
     expect(permissionReads).toHaveBeenCalledTimes(2);

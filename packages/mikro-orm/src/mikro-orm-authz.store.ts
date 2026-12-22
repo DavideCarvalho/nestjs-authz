@@ -463,15 +463,36 @@ export class MikroOrmAuthzStore {
   async getRolesForUser(user: UserRef, scope?: TenantScope): Promise<string[]> {
     const { type, id } = normalizeUserRef(user);
     const em = this.em.fork();
-    const assignments = await em.find(UserRoleEntity, {
-      userType: type,
-      userId: id,
-      ...this.tenantWhere(em, scope),
-    });
-    if (assignments.length === 0) return [];
-    const roleIds = [...new Set(assignments.map((a) => a.roleId))];
-    const roles = await em.find(RoleEntity, { id: { $in: roleIds } });
-    return roles.map((r) => r.name);
+    const meta = em.getMetadata();
+    const role = meta.get(RoleEntity);
+    const userRole = meta.get(UserRoleEntity);
+    // Identifiers come from entity metadata and are quoted, so any naming strategy works.
+    const quote = (name: string) => em.getPlatform().quoteIdentifier(name);
+    const table = (m: { tableName: string; schema?: string | undefined }) =>
+      m.schema && m.schema !== '*' ? quote(`${m.schema}.${m.tableName}`) : quote(m.tableName);
+    const col = (
+      m: { properties: Record<string, { fieldNames?: readonly string[] } | undefined> },
+      prop: string,
+    ) => {
+      const field = m.properties[prop]?.fieldNames?.[0];
+      if (!field) throw new Error(`Missing column metadata for ${prop}`);
+      return quote(field);
+    };
+    const params: string[] = [type, id];
+    let tenantSql = '';
+    if (this.tenantScoped(em)) {
+      params.push(GLOBAL_TENANT, scope?.tenantId ?? GLOBAL_TENANT);
+      tenantSql = ` and ur.${col(userRole, 'tenantId')} in (?, ?)`;
+    }
+    const rows = (await em
+      .getConnection()
+      .execute(
+        `select distinct r.${col(role, 'name')} as name from ${table(userRole)} ur ` +
+          `inner join ${table(role)} r on r.${col(role, 'id')} = ur.${col(userRole, 'roleId')} ` +
+          `where ur.${col(userRole, 'userType')} = ? and ur.${col(userRole, 'userId')} = ?${tenantSql}`,
+        params,
+      )) as Array<{ name: string }>;
+    return rows.map((row) => row.name);
   }
 
   /**

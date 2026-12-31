@@ -1,5 +1,11 @@
 # @dudousxd/nestjs-authz-codegen
 
+## 1.0.2
+
+### Patch Changes
+
+- [#152](https://github.com/DavideCarvalho/nestjs-authz/pull/152) [`678896a`](https://github.com/DavideCarvalho/nestjs-authz/commit/678896a0804271cd48fab78df9e66e4044d74ed5) Thanks [@DavideCarvalho](https://github.com/DavideCarvalho)! - Update `ts-morph` to 29, matching `@dudousxd/nestjs-codegen` 1.0.2, and declare it as a dependency. The extension imports it at runtime but only listed it for development, so a strict install (pnpm) could fail with a missing module.
+
 ## 1.0.0
 
 ### Major Changes
